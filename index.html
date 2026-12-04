@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KaraokeOnline — Videokê Digital</title>
+  <style>
+    :root {
+      --bg-main: #090612;
+      --panel-bg: #130f26;
+      --card-bg: #1e183b;
+      --border: rgba(255, 255, 255, 0.14);
+      --pink: #ec4899;
+      --pink-hover: #db2777;
+      --purple: #8b5cf6;
+      --cyan: #22d3ee;
+      --gold: #fbbf24;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1d1138, var(--bg-main) 65%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Barra Superior */
+    .topbar {
+      background: rgba(19, 15, 38, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand h1 {
+      font-size: 1.4rem;
+      background: linear-gradient(90deg, var(--cyan), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    select, input {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--cyan);
+    }
+
+    .btn {
+      background: var(--pink);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn:hover {
+      background: var(--pink-hover);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-secondary {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover {
+      background: #2b2352;
+    }
+
+    .btn-cyan {
+      background: #0891b2;
+    }
+
+    .btn-cyan:hover {
+      background: #0e7490;
+    }
+
+    /* Layout Principal */
+    .workspace {
+      flex: 1;
+      max-width: 1380px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 980px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Coluna Esquerda: Palco / Player + Seletor Numérico */
+    .stage-box {
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+    }
+
+    .player-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #05030a;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .player-wrapper iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .stage-placeholder {
+      text-align: center;
+      padding: 24px;
+      color: var(--text-muted);
+    }
+
+    .stage-placeholder .mic-big {
+      font-size: 3.5rem;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .now-playing-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card-bg);
+      padding: 12px 16px;
+      border-radius: 10px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .now-playing-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .song-badge-num {
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.15rem;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Console Numérico Estilo Videokê */
+    .videoke-console {
+      background: rgba(30, 24, 59, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: center;
+    }
+
+    @media (max-width: 600px) {
+      .videoke-console {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .code-display-area {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .code-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    #input-code {
+      flex: 1;
+      font-size: 1.6rem;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: 4px;
+      color: var(--gold);
+      background: #090612;
+      border: 2px solid var(--purple);
+      padding: 10px;
+      border-radius: 10px;
+      min-width: 0;
+    }
+
+    .code-preview {
+      font-size: 0.9rem;
+      color: var(--cyan);
+      min-height: 22px;
+      font-weight: 600;
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 52px);
+      gap: 6px;
+      justify-content: center;
+    }
+
+    .key-btn {
+      height: 44px;
+      background: #251e47;
+      border: 1px solid var(--border);
+      color: #fff;
+      font-size: 1.1rem;
+      font-weight: 700;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .key-btn:hover {
+      background: #372d66;
+    }
+
+    .key-btn.clear {
+      background: #7f1d1d;
+    }
+
+    .key-btn.go {
+      background: #059669;
+    }
+
+    /* Coluna Direita: Cadastro de Links + Catálogo Numerado */
+    .catalog-box {
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+      max-height: calc(100vh - 105px);
+    }
+
+    @media (max-width: 980px) {
+      .catalog-box {
+        max-height: none;
+      }
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--cyan);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .add-form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--card-bg);
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .add-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .add-row input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    #input-custom-num {
+      width: 82px;
+      flex: none;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    .search-bar {
+      width: 100%;
+    }
+
+    .songs-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+    }
+
+    .song-item {
+      background: var(--card-bg);
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .song-item:hover {
+      border-color: rgba(34, 211, 238, 0.45);
+      background: #261f49;
+    }
+
+    .song-item.active {
+      border-color: var(--pink);
+      background: rgba(236, 72, 153, 0.15);
+    }
+
+    .song-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .song-num {
+      background: #090612;
+      color: var(--gold);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      font-weight: 800;
+      font-size: 0.95rem;
+      padding: 5px 9px;
+      border-radius: 7px;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .song-meta {
+      min-width: 0;
+    }
+
+    .song-meta strong {
+      display: block;
+      font-size: 0.92rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .song-meta small {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .song-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: none;
+      color: #fff;
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .icon-btn.del:hover {
+      background: #dc2626;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #10b981;
+      color: #fff;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      z-index: 2000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <h1>🎤 KaraokeOnline</h1>
+    </div>
+
+    <div class="top-actions">
+      <select id="lang-select" aria-label="Idioma">
+        <option value="pt-BR">🇧🇷 PT-BR</option>
+        <option value="pt-PT">🇵🇹 PT-PT</option>
+        <option value="en-US">🇺🇸 EN-US</option>
+        <option value="en-GB">🇬🇧 EN-GB</option>
+        <option value="de">🇩🇪 DE</option>
+      </select>
+
+      <button type="button" id="btn-export" class="btn btn-secondary">💾 Exportar Lista</button>
+      <button type="button" id="btn-import" class="btn btn-secondary">📂 Importar</button>
+      <input type="file" id="file-import" accept=".json" style="display:none;">
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- ESQUERDA: PALCO + TECLADO NUMÉRICO -->
+    <section class="stage-box">
+      <div class="player-wrapper" id="player-wrapper">
+        <div class="stage-placeholder" id="stage-placeholder">
+          <span class="mic-big">🎙️</span>
+          <h2 id="lbl-stage-title">Digite o número do karaokê para cantar!</h2>
+          <p id="lbl-stage-sub" style="margin-top:6px; font-size:0.9rem;">Escolha um número na lista ao lado ou use o teclado abaixo.</p>
+        </div>
+      </div>
+
+      <div class="now-playing-bar">
+        <div class="now-playing-info">
+          <span class="song-badge-num" id="current-badge">--</span>
+          <div>
+            <strong id="current-title">Nenhuma música tocando</strong>
+            <small id="current-artist" style="color:var(--text-muted); display:block;">Aguardando seleção</small>
+          </div>
+        </div>
+        <button type="button" id="btn-next-queue" class="btn btn-cyan">⏭️ Próxima da Fila (<span id="queue-count">0</span>)</button>
+      </div>
+
+      <div class="videoke-console">
+        <div class="code-display-area">
+          <label for="input-code" id="lbl-enter-num" style="font-size:0.85rem; color:var(--text-muted); font-weight:600;">
+            🔢 DIGITE O NÚMERO DO KARAOKÊ:
+          </label>
+          <div class="code-input-row">
+            <input type="text" id="input-code" inputmode="numeric" maxlength="5" placeholder="01" autocomplete="off">
+            <button type="button" id="btn-play-code" class="btn" style="padding: 0 22px; font-size:1rem;">▶ TOCAR</button>
+          </div>
+          <div class="code-preview" id="code-preview"></div>
+        </div>
+
+        <div class="keypad" id="keypad">
+          <button type="button" class="key-btn" data-key="1">1</button>
+          <button type="button" class="key-btn" data-key="2">2</button>
+          <button type="button" class="key-btn" data-key="3">3</button>
+          <button type="button" class="key-btn" data-key="4">4</button>
+          <button type="button" class="key-btn" data-key="5">5</button>
+          <button type="button" class="key-btn" data-key="6">6</button>
+          <button type="button" class="key-btn" data-key="7">7</button>
+          <button type="button" class="key-btn" data-key="8">8</button>
+          <button type="button" class="key-btn" data-key="9">9</button>
+          <button type="button" class="key-btn clear" data-key="C">C</button>
+          <button type="button" class="key-btn" data-key="0">0</button>
+          <button type="button" class="key-btn go" data-key="OK">OK</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- DIREITA: CONVERSOR DE LINKS + CATÁLOGO NUMERADO -->
+    <aside class="catalog-box">
+      <div class="section-title">
+        <span id="lbl-add-title">➕ Adicionar Link de Karaokê (YouTube)</span>
+      </div>
+
+      <form id="form-add-song" class="add-form">
+        <div class="add-row">
+          <input type="text" id="input-yt-url" placeholder="Cole o link do YouTube aqui..." required>
+          <input type="number" id="input-custom-num" min="1" max="99999" placeholder="Nº" title="Número opcional">
+        </div>
+        <div class="add-row">
+          <input type="text" id="input-song-title" placeholder="Nome da música / Cantor (ex: Evidências - Chitãozinho)">
+          <button type="submit" id="btn-add-song" class="btn">Converter</button>
+        </div>
+      </form>
+
+      <div class="section-title">
+        <span id="lbl-catalog-title">📋 Lista de Karaokês (<span id="total-songs">0</span>)</span>
+      </div>
+
+      <input type="text" id="input-search" class="search-bar" placeholder="🔍 Filtrar por número ou nome da música...">
+
+      <div class="songs-list" id="songs-list"></div>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'karaoke_online_catalog_v1';
+
+    const I18N = {
+      'pt-BR': {
+        pageTitle: 'KaraokeOnline — Videokê Digital',
+        exportBtn: '💾 Exportar Lista',
+        importBtn: '📂 Importar',
+        stageTitle: 'Digite o número do karaokê para cantar!',
+        stageSub: 'Escolha um número na lista ao lado ou use o teclado abaixo.',
+        nonePlaying: 'Nenhuma música tocando',
+        waitingSel: 'Aguardando seleção',
+        nextQueue: (n) => `⏭️ Próxima da Fila (${n})`,
+        enterNum: '🔢 DIGITE O NÚMERO DO KARAOKÊ:',
+        playBtn: '▶ TOCAR',
+        addTitle: '➕ Adicionar Link de Karaokê (YouTube)',
+        urlPlaceholder: 'Cole o link do YouTube aqui...',
+        numPlaceholder: 'Nº',
+        titlePlaceholder: 'Nome da música / Cantor (ex: Evidências - Chitãozinho)',
+        convertBtn: 'Converter',
+        catalogTitle: (n) => `📋 Lista de Karaokês (${n})`,
+        searchPlaceholder: '🔍 Filtrar por número ou nome da música...',
+        notFoundCode: '⚠️ Número não encontrado na lista.',
+        invalidUrl: '⚠️ Link do YouTube inválido. Verifique e tente novamente.',
+        addedToast: (num, title) => `✅ Karaokê #${num} adicionado: ${title}`,
+        queuedToast: (num) => `➕ #${num} adicionado à fila!`,
+        queueEmpty: 'A fila está vazia.',
+        playTooltip: 'Tocar agora',
+        queueTooltip: 'Adicionar à fila',
+        delTooltip: 'Remover da lista'
+      },
+      'pt-PT': {
+        pageTitle: 'KaraokeOnline — Karaoke Digital',
+        exportBtn: '💾 Exportar Lista',
+        importBtn: '📂 Importar',
+        stageTitle: 'Introduza o número do karaoke para cantar!',
+        stageSub: 'Escolha um número na lista ao lado ou use o teclado abaixo.',
+        nonePlaying: 'Nenhuma música a tocar',
+        waitingSel: 'A aguardar seleção',
+        nextQueue: (n) => `⏭️ Seguinte na Fila (${n})`,
+        enterNum: '🔢 INTRODUZA O NÚMERO DO KARAOKE:',
+        playBtn: '▶ TOCAR',
+        addTitle: '➕ Adicionar Link de Karaoke (YouTube)',
+        urlPlaceholder: 'Cole o link do YouTube aqui...',
+        numPlaceholder: 'N.º',
+        titlePlaceholder: 'Nome da música / Artista',
+        convertBtn: 'Converter',
+        catalogTitle: (n) => `📋 Lista de Karaokes (${n})`,
+        searchPlaceholder: '🔍 Pesquisar por número ou nome...',
+        notFoundCode: '⚠️ Número não encontrado na lista.',
+        invalidUrl: '⚠️ Link do YouTube inválido. Verifique e tente novamente.',
+        addedToast: (num, title) => `✅ Karaoke #${num} adicionado: ${title}`,
+        queuedToast: (num) => `➕ #${num} adicionado à fila!`,
+        queueEmpty: 'A fila está vazia.',
+        playTooltip: 'Tocar agora',
+        queueTooltip: 'Adicionar à fila',
+        delTooltip: 'Remover da lista'
+      },
+      'en-US': {
+        pageTitle: 'KaraokeOnline — Digital Karaoke Jukebox',
+        exportBtn: '💾 Export List',
+        importBtn: '📂 Import',
+        stageTitle: 'Enter a karaoke number to start singing!',
+        stageSub: 'Pick a number from the catalog or use the keypad below.',
+        nonePlaying: 'No track playing',
+        waitingSel: 'Waiting for selection',
+        nextQueue: (n) => `⏭️ Next in Queue (${n})`,
+        enterNum: '🔢 ENTER KARAOKE NUMBER:',
+        playBtn: '▶ PLAY',
+        addTitle: '➕ Add YouTube Karaoke Link',
+        urlPlaceholder: 'Paste YouTube link here...',
+        numPlaceholder: 'No.',
+        titlePlaceholder: 'Song title / Artist (e.g. Bohemian Rhapsody - Queen)',
+        convertBtn: 'Convert',
+        catalogTitle: (n) => `📋 Karaoke List (${n})`,
+        searchPlaceholder: '🔍 Filter by number or song title...',
+        notFoundCode: '⚠️ Number not found in catalog.',
+        invalidUrl: '⚠️ Invalid YouTube link. Please check and try again.',
+        addedToast: (num, title) => `✅ Karaoke #${num} added: ${title}`,
+        queuedToast: (num) => `➕ #${num} added to queue!`,
+        queueEmpty: 'The queue is empty.',
+        playTooltip: 'Play now',
+        queueTooltip: 'Add to queue',
+        delTooltip: 'Remove from list'
+      },
+      'en-GB': {
+        pageTitle: 'KaraokeOnline — Digital Karaoke Jukebox',
+        exportBtn: '💾 Export List',
+        importBtn: '📂 Import',
+        stageTitle: 'Enter a karaoke number to start singing!',
+        stageSub: 'Pick a number from the catalogue or use the keypad below.',
+        nonePlaying: 'No track playing',
+        waitingSel: 'Waiting for selection',
+        nextQueue: (n) => `⏭️ Next in Queue (${n})`,
+        enterNum: '🔢 ENTER KARAOKE NUMBER:',
+        playBtn: '▶ PLAY',
+        addTitle: '➕ Add YouTube Karaoke Link',
+        urlPlaceholder: 'Paste YouTube link here...',
+        numPlaceholder: 'No.',
+        titlePlaceholder: 'Song title / Artist',
+        convertBtn: 'Convert',
+        catalogTitle: (n) => `📋 Karaoke List (${n})`,
+        searchPlaceholder: '🔍 Filter by number or song title...',
+        notFoundCode: '⚠️ Number not found in catalogue.',
+        invalidUrl: '⚠️ Invalid YouTube link. Please check and try again.',
+        addedToast: (num, title) => `✅ Karaoke #${num} added: ${title}`,
+        queuedToast: (num) => `➕ #${num} added to queue!`,
+        queueEmpty: 'The queue is empty.',
+        playTooltip: 'Play now',
+        queueTooltip: 'Add to queue',
+        delTooltip: 'Remove from list'
+      },
+      'de': {
+        pageTitle: 'KaraokeOnline — Digitale Karaoke-Box',
+        exportBtn: '💾 Liste exportieren',
+        importBtn: '📂 Importieren',
+        stageTitle: 'Karaoke-Nummer eingeben und loslegen!',
+        stageSub: 'Wähle eine Nummer aus der Liste oder nutze das Tastenfeld.',
+        nonePlaying: 'Kein Titel aktiv',
+        waitingSel: 'Warte auf Auswahl',
+        nextQueue: (n) => `⏭️ Nächster in Warteschlange (${n})`,
+        enterNum: '🔢 KARAOKE-NUMMER EINGEBEN:',
+        playBtn: '▶ START',
+        addTitle: '➕ YouTube-Karaoke-Link hinzufügen',
+        urlPlaceholder: 'YouTube-Link hier einfügen...',
+        numPlaceholder: 'Nr.',
+        titlePlaceholder: 'Songtitel / Künstler',
+        convertBtn: 'Umwandeln',
+        catalogTitle: (n) => `📋 Karaoke-Liste (${n})`,
+        searchPlaceholder: '🔍 Nach Nummer oder Titel filtern...',
+        notFoundCode: '⚠️ Nummer nicht in der Liste gefunden.',
+        invalidUrl: '⚠️ Ungültiger YouTube-Link.',
+        addedToast: (num, title) => `✅ Karaoke #${num} hinzugefügt: ${title}`,
+        queuedToast: (num) => `➕ #${num} zur Warteschlange hinzugefügt!`,
+        queueEmpty: 'Die Warteschlange ist leer.',
+        playTooltip: 'Jetzt abspielen',
+        queueTooltip: 'Zur Warteschlange',
+        delTooltip: 'Entfernen'
+      }
+    };
+
+    // Catálogo inicial pré-carregado para testar imediatamente
+    const DEFAULT_SONGS = [
+      { number: 1, videoId: 'ePjtnSPFWK8', title: 'Evidências — Chitãozinho & Xororó (Karaokê)' },
+      { number: 2, videoId: 'fJ9rUzIMcZQ', title: 'Bohemian Rhapsody — Queen (Karaokê)' },
+      { number: 3, videoId: 'kJQP7kiw5Fk', title: 'Despacito — Luis Fonsi (Karaokê)' },
+      { number: 4, videoId: 'JGwWNGJdvx8', title: 'Shape of You — Ed Sheeran (Karaokê)' },
+      { number: 5, videoId: 'YR5ApYxkU-U', title: 'Another Brick In The Wall — Pink Floyd (Karaokê)' }
+    ];
+
+    let catalog = loadCatalog();
+    let currentPlayingNumber = null;
+    let queue = [];
+
+    const langSelect = document.getElementById('lang-select');
+    const playerWrapper = document.getElementById('player-wrapper');
+    const inputCode = document.getElementById('input-code');
+    const codePreview = document.getElementById('code-preview');
+    const songsListEl = document.getElementById('songs-list');
+    const inputSearch = document.getElementById('input-search');
+    const toastEl = document.getElementById('toast');
+
+    function t() {
+      return I18N[langSelect.value] || I18N['pt-BR'];
+    }
+
+    function showToast(msg, isError = false) {
+      toastEl.textContent = msg;
+      toastEl.style.background = isError ? '#dc2626' : '#10b981';
+      toastEl.classList.add('show');
+      setTimeout(() => toastEl.classList.remove('show'), 2800);
+    }
+
+    function formatNumber(num) {
+      return String(num).padStart(2, '0');
+    }
+
+    function loadCatalog() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {
+        console.warn(e);
+      }
+      return [...DEFAULT_SONGS];
+    }
+
+    function saveCatalog() {
+      catalog.sort((a, b) => a.number - b.number);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(catalog));
+    }
+
+    // Extrai o ID do vídeo de qualquer formato de URL do YouTube
+    function extractYouTubeId(url) {
+      if (!url) return null;
+      const trimmed = url.trim();
+      if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
+
+      const patterns = [
+        /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/v\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/,
+        /[?&]v=([a-zA-Z0-9_-]{11})/
+      ];
+
+      for (const regex of patterns) {
+        const match = trimmed.match(regex);
+        if (match && match[1]) return match[1];
+      }
+      return null;
+    }
+
+    function getNextAvailableNumber() {
+      if (catalog.length === 0) return 1;
+      const used = new Set(catalog.map(s => s.number));
+      let candidate = 1;
+      while (used.has(candidate)) {
+        candidate++;
+      }
+      return candidate;
+    }
+
+    async function fetchYouTubeTitle(videoId) {
+      try {
+        const oembedUrl = `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}&format=json`;
+        const res = await fetch(oembedUrl);
+        if (!res.ok) return null;
+        const data = await res.json();
+        return data.title || null;
+      } catch {
+        return null;
+      }
+    }
+
+    function playSongByNumber(num) {
+      const lang = t();
+      const targetNum = parseInt(num, 10);
+      const song = catalog.find(s => s.number === targetNum);
+
+      if (!song) {
+        showToast(lang.notFoundCode, true);
+        return;
+      }
+
+      currentPlayingNumber = song.number;
+      document.getElementById('current-badge').textContent = `#${formatNumber(song.number)}`;
+      document.getElementById('current-title').textContent = song.title;
+      document.getElementById('current-artist').textContent = `YouTube ID: ${song.videoId}`;
+
+      playerWrapper.innerHTML = `
+        <iframe
+          src="https://www.youtube.com/embed/${song.videoId}?autoplay=1&rel=0"
+          title="${song.title}"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen>
+        </iframe>
+      `;
+
+      renderCatalog();
+    }
+
+    function updateCodePreview() {
+      const val = inputCode.value.trim();
+      if (!val) {
+        codePreview.textContent = '';
+        return;
+      }
+      const num = parseInt(val, 10);
+      const found = catalog.find(s => s.number === num);
+      codePreview.textContent = found
+        ? `🎵 #${formatNumber(found.number)} — ${found.title}`
+        : t().notFoundCode;
+    }
+
+    function renderCatalog() {
+      const lang = t();
+      const filter = inputSearch.value.trim().toLowerCase();
+
+      const filtered = filter
+        ? catalog.filter(s =>
+            formatNumber(s.number).includes(filter) ||
+            String(s.number).includes(filter) ||
+            s.title.toLowerCase().includes(filter)
+          )
+        : catalog;
+
+      document.getElementById('lbl-catalog-title').innerHTML = lang.catalogTitle(catalog.length);
+      document.getElementById('btn-next-queue').innerHTML = lang.nextQueue(queue.length);
+
+      songsListEl.innerHTML = filtered
+        .map(song => {
+          const isPlaying = song.number === currentPlayingNumber;
+          return `
+            <div class="song-item ${isPlaying ? 'active' : ''}">
+              <div class="song-left" data-play="${song.number}">
+                <span class="song-num">${formatNumber(song.number)}</span>
+                <div class="song-meta">
+                  <strong>${song.title}</strong>
+                  <small>youtu.be/${song.videoId}</small>
+                </div>
+              </div>
+              <div class="song-actions">
+                <button type="button" class="icon-btn" data-play="${song.number}" title="${lang.playTooltip}">▶</button>
+                <button type="button" class="icon-btn" data-queue="${song.number}" title="${lang.queueTooltip}">➕</button>
+                <button type="button" class="icon-btn del" data-del="${song.number}" title="${lang.delTooltip}">🗑️</button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      songsListEl.querySelectorAll('[data-play]').forEach(el => {
+        el.addEventListener('click', () => {
+          const num = Number(el.getAttribute('data-play'));
+          inputCode.value = formatNumber(num);
+          updateCodePreview();
+          playSongByNumber(num);
+        });
+      });
+
+      songsListEl.querySelectorAll('[data-queue]').forEach(el => {
+        el.addEventListener('click', () => {
+          const num = Number(el.getAttribute('data-queue'));
+          queue.push(num);
+          renderCatalog();
+          showToast(lang.queuedToast(formatNumber(num)));
+        });
+      });
+
+      songsListEl.querySelectorAll('[data-del]').forEach(el => {
+        el.addEventListener('click', () => {
+          const num = Number(el.getAttribute('data-del'));
+          catalog = catalog.filter(s => s.number !== num);
+          saveCatalog();
+          renderCatalog();
+        });
+      });
+    }
+
+    function applyTranslations() {
+      const lang = t();
+      document.documentElement.lang = langSelect.value;
+      document.title = lang.pageTitle;
+      document.getElementById('btn-export').textContent = lang.exportBtn;
+      document.getElementById('btn-import').textContent = lang.importBtn;
+
+      const stageTitle = document.getElementById('lbl-stage-title');
+      const stageSub = document.getElementById('lbl-stage-sub');
+      if (stageTitle) stageTitle.textContent = lang.stageTitle;
+      if (stageSub) stageSub.textContent = lang.stageSub;
+
+      if (currentPlayingNumber === null) {
+        document.getElementById('current-title').textContent = lang.nonePlaying;
+        document.getElementById('current-artist').textContent = lang.waitingSel;
+      }
+
+      document.getElementById('lbl-enter-num').textContent = lang.enterNum;
+      document.getElementById('btn-play-code').textContent = lang.playBtn;
+      document.getElementById('lbl-add-title').textContent = lang.addTitle;
+      document.getElementById('input-yt-url').placeholder = lang.urlPlaceholder;
+      document.getElementById('input-custom-num').placeholder = lang.numPlaceholder;
+      document.getElementById('input-song-title').placeholder = lang.titlePlaceholder;
+      document.getElementById('btn-add-song').textContent = lang.convertBtn;
+      inputSearch.placeholder = lang.searchPlaceholder;
+
+      renderCatalog();
+    }
+
+    // Adicionar link do YouTube e converter em número
+    document.getElementById('form-add-song').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const lang = t();
+
+      const urlInput = document.getElementById('input-yt-url');
+      const titleInput = document.getElementById('input-song-title');
+      const numInput = document.getElementById('input-custom-num');
+
+      const videoId = extractYouTubeId(urlInput.value);
+      if (!videoId) {
+        showToast(lang.invalidUrl, true);
+        return;
+      }
+
+      let assignedNum = parseInt(numInput.value, 10);
+      if (Number.isNaN(assignedNum) || assignedNum < 1) {
+        assignedNum = getNextAvailableNumber();
+      } else {
+        // Remove eventual item anterior com o mesmo número se o usuário escolheu substituir
+        catalog = catalog.filter(s => s.number !== assignedNum);
+      }
+
+      let songTitle = titleInput.value.trim();
+      if (!songTitle) {
+        const fetchedTitle = await fetchYouTubeTitle(videoId);
+        songTitle = fetchedTitle || `Karaokê #${formatNumber(assignedNum)}`;
+      }
+
+      catalog.push({
+        number: assignedNum,
+        videoId,
+        title: songTitle
+      });
+
+      saveCatalog();
+      renderCatalog();
+
+      urlInput.value = '';
+      titleInput.value = '';
+      numInput.value = '';
+
+      showToast(lang.addedToast(formatNumber(assignedNum), songTitle));
+    });
+
+    // Tocar pelo número digitado
+    document.getElementById('btn-play-code').addEventListener('click', () => {
+      if (inputCode.value.trim()) {
+        playSongByNumber(inputCode.value);
+      }
+    });
+
+    inputCode.addEventListener('input', () => {
+      inputCode.value = inputCode.value.replace(/\D/g, '');
+      updateCodePreview();
+    });
+
+    inputCode.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && inputCode.value.trim()) {
+        playSongByNumber(inputCode.value);
+      }
+    });
+
+    // Teclado numérico estilo Videokê
+    document.getElementById('keypad').addEventListener('click', (e) => {
+      const btn = e.target.closest('.key-btn');
+      if (!btn) return;
+      const key = btn.getAttribute('data-key');
+
+      if (key === 'C') {
+        inputCode.value = '';
+        updateCodePreview();
+      } else if (key === 'OK') {
+        if (inputCode.value.trim()) playSongByNumber(inputCode.value);
+      } else if (inputCode.value.length < 5) {
+        inputCode.value += key;
+        updateCodePreview();
+      }
+    });
+
+    // Próxima música da fila
+    document.getElementById('btn-next-queue').addEventListener('click', () => {
+      if (queue.length === 0) {
+        showToast(t().queueEmpty, true);
+        return;
+      }
+      const nextNum = queue.shift();
+      inputCode.value = formatNumber(nextNum);
+      updateCodePreview();
+      playSongByNumber(nextNum);
+    });
+
+    inputSearch.addEventListener('input', renderCatalog);
+    langSelect.addEventListener('change', applyTranslations);
+
+    // Exportar / Importar catálogo em JSON
+    document.getElementById('btn-export').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(catalog, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'karaokeonline-lista.json';
+      a.click();
+    });
+
+    document.getElementById('btn-import').addEventListener('click', () => {
+      document.getElementById('file-import').click();
+    });
+
+    document.getElementById('file-import').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const imported = JSON.parse(ev.target.result);
+          if (Array.isArray(imported)) {
+            catalog = imported.filter(item => item.number && item.videoId && item.title);
+            saveCatalog();
+            renderCatalog();
+            showToast('✅ Lista importada com sucesso!');
+          }
+        } catch {
+          showToast('⚠️ Arquivo inválido.', true);
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    applyTranslations();
+  </script>
+</body>
+</html>
