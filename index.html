@@ -15,6 +15,7 @@
       --purple: #8b5cf6;
       --cyan: #22d3ee;
       --gold: #fbbf24;
+      --green: #10b981;
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
     }
@@ -36,7 +37,7 @@
 
     /* Barra Superior */
     .topbar {
-      background: rgba(19, 15, 38, 0.92);
+      background: rgba(19, 15, 38, 0.94);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
       padding: 12px 22px;
@@ -124,13 +125,134 @@
       background: #0e7490;
     }
 
+    .btn-green {
+      background: #059669;
+    }
+
+    .btn-green:hover {
+      background: #047857;
+    }
+
+    .user-pill {
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Barra de Pesquisa Inteligente de Karaokê */
+    .karaoke-search-bar {
+      max-width: 1380px;
+      width: 100%;
+      margin: 16px auto 0;
+      padding: 0 20px;
+    }
+
+    .search-card {
+      background: var(--panel-bg);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    .search-input-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .prefix-tag {
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      color: #fff;
+      font-weight: 800;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      letter-spacing: 0.5px;
+      user-select: none;
+    }
+
+    #input-karaoke-query {
+      flex: 1;
+      min-width: 200px;
+      font-size: 1rem;
+      padding: 9px 14px;
+    }
+
+    .search-results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 10px;
+    }
+
+    .search-results-grid.hidden {
+      display: none;
+    }
+
+    .yt-result-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      justify-content: space-between;
+    }
+
+    .yt-result-top {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .yt-result-top img {
+      width: 84px;
+      height: 54px;
+      object-fit: cover;
+      border-radius: 6px;
+      background: #000;
+      flex-shrink: 0;
+    }
+
+    .yt-result-top strong {
+      font-size: 0.84rem;
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .yt-result-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .yt-result-actions button {
+      flex: 1;
+      padding: 6px 8px;
+      font-size: 0.78rem;
+    }
+
     /* Layout Principal */
     .workspace {
       flex: 1;
       max-width: 1380px;
       width: 100%;
       margin: 0 auto;
-      padding: 20px;
+      padding: 18px 20px 24px;
       display: grid;
       grid-template-columns: 1.55fr 1fr;
       gap: 20px;
@@ -142,7 +264,7 @@
       }
     }
 
-    /* Coluna Esquerda: Palco / Player + Seletor Numérico */
+    /* Palco / Player (Esconde barra superior do YouTube) */
     .stage-box {
       background: var(--panel-bg);
       border: 1px solid var(--border);
@@ -167,9 +289,13 @@
       align-items: center;
     }
 
+    /* Recorta a barra superior de título/pesquisa do embed do YouTube */
     .player-wrapper iframe {
+      position: absolute;
+      top: -60px;
+      left: 0;
       width: 100%;
-      height: 100%;
+      height: calc(100% + 60px);
       border: none;
     }
 
@@ -293,7 +419,7 @@
       background: #059669;
     }
 
-    /* Coluna Direita: Cadastro de Links + Catálogo Numerado */
+    /* Coluna Direita: Catálogo Numerado da Conta */
     .catalog-box {
       background: var(--panel-bg);
       border: 1px solid var(--border);
@@ -301,9 +427,9 @@
       padding: 18px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
       box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
-      max-height: calc(100vh - 105px);
+      max-height: calc(100vh - 150px);
     }
 
     @media (max-width: 980px) {
@@ -313,7 +439,7 @@
     }
 
     .section-title {
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 700;
       color: var(--cyan);
       display: flex;
@@ -342,14 +468,10 @@
     }
 
     #input-custom-num {
-      width: 82px;
+      width: 78px;
       flex: none;
       text-align: center;
       font-weight: bold;
-    }
-
-    .search-bar {
-      width: 100%;
     }
 
     .songs-list {
@@ -370,7 +492,6 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      transition: border-color 0.2s, background 0.2s;
     }
 
     .song-item:hover {
@@ -410,7 +531,7 @@
 
     .song-meta strong {
       display: block;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -418,11 +539,8 @@
 
     .song-meta small {
       color: var(--text-muted);
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       display: block;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     .song-actions {
@@ -453,6 +571,87 @@
       background: #dc2626;
     }
 
+    /* Modal de Conta Criptografada */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 3, 12, 0.82);
+      backdrop-filter: blur(6px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      z-index: 1500;
+    }
+
+    .modal-backdrop.hidden {
+      display: none;
+    }
+
+    .modal-card {
+      background: var(--panel-bg);
+      border: 1px solid var(--purple);
+      border-radius: 16px;
+      padding: 24px;
+      width: 100%;
+      max-width: 430px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-header h2 {
+      font-size: 1.2rem;
+      color: var(--gold);
+    }
+
+    .modal-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      color: var(--text-muted);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--purple);
+      color: #fff;
+      border-color: var(--purple);
+    }
+
+    .modal-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .repo-sync-box {
+      background: rgba(9, 6, 18, 0.75);
+      border: 1px dashed rgba(34, 211, 238, 0.35);
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
     .toast {
       position: fixed;
       bottom: 18px;
@@ -464,7 +663,7 @@
       border-radius: 999px;
       font-size: 0.85rem;
       font-weight: 700;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
       z-index: 2000;
       opacity: 0;
       pointer-events: none;
@@ -492,11 +691,29 @@
         <option value="de">🇩🇪 DE</option>
       </select>
 
-      <button type="button" id="btn-export" class="btn btn-secondary">💾 Exportar Lista</button>
-      <button type="button" id="btn-import" class="btn btn-secondary">📂 Importar</button>
-      <input type="file" id="file-import" accept=".json" style="display:none;">
+      <div id="guest-controls" style="display:flex; gap:8px;">
+        <button type="button" id="btn-open-auth" class="btn btn-green">🔐 Entrar / Criar Conta</button>
+      </div>
+
+      <div id="logged-controls" style="display:none; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span class="user-pill">🔒 <span id="active-username">--</span></span>
+        <button type="button" id="btn-download-vault" class="btn btn-secondary" title="Baixar arquivo criptografado para subir no GitHub">📥 Baixar Cofre (.json)</button>
+        <button type="button" id="btn-logout" class="btn btn-secondary">Sair</button>
+      </div>
     </div>
   </header>
+
+  <!-- BARRA DE PESQUISA DE KARAOKÊ (ADICIONA "karaoke " AUTOMATICAMENTE NA FRENTE) -->
+  <section class="karaoke-search-bar">
+    <div class="search-card">
+      <form id="form-search-karaoke" class="search-input-group">
+        <span class="prefix-tag">karaoke +</span>
+        <input type="text" id="input-karaoke-query" placeholder="Digite o nome da música ou cantor (ex: Evidências)..." required>
+        <button type="submit" id="btn-search-karaoke" class="btn btn-cyan">🔍 Buscar Karaokê</button>
+      </form>
+      <div class="search-results-grid hidden" id="search-results-grid"></div>
+    </div>
+  </section>
 
   <main class="workspace">
     <!-- ESQUERDA: PALCO + TECLADO NUMÉRICO -->
@@ -504,8 +721,8 @@
       <div class="player-wrapper" id="player-wrapper">
         <div class="stage-placeholder" id="stage-placeholder">
           <span class="mic-big">🎙️</span>
-          <h2 id="lbl-stage-title">Digite o número do karaokê para cantar!</h2>
-          <p id="lbl-stage-sub" style="margin-top:6px; font-size:0.9rem;">Escolha um número na lista ao lado ou use o teclado abaixo.</p>
+          <h2 id="lbl-stage-title">Pesquise uma música acima ou digite o número do karaokê!</h2>
+          <p id="lbl-stage-sub" style="margin-top:6px; font-size:0.9rem;">Crie sua conta criptografada para salvar seus próprios karaokês numerados.</p>
         </div>
       </div>
 
@@ -513,7 +730,7 @@
         <div class="now-playing-info">
           <span class="song-badge-num" id="current-badge">--</span>
           <div>
-            <strong id="current-title">Nenhuma música tocando</strong>
+            <strong id="current-title">Nenhum karaokê tocando</strong>
             <small id="current-artist" style="color:var(--text-muted); display:block;">Aguardando seleção</small>
           </div>
         </div>
@@ -549,10 +766,10 @@
       </div>
     </section>
 
-    <!-- DIREITA: CONVERSOR DE LINKS + CATÁLOGO NUMERADO -->
+    <!-- DIREITA: ADICIONAR LINK + CATÁLOGO NUMERADO DA CONTA -->
     <aside class="catalog-box">
       <div class="section-title">
-        <span id="lbl-add-title">➕ Adicionar Link de Karaokê (YouTube)</span>
+        <span id="lbl-add-title">➕ Adicionar Link de Karaokê na Conta</span>
       </div>
 
       <form id="form-add-song" class="add-form">
@@ -561,174 +778,211 @@
           <input type="number" id="input-custom-num" min="1" max="99999" placeholder="Nº" title="Número opcional">
         </div>
         <div class="add-row">
-          <input type="text" id="input-song-title" placeholder="Nome da música / Cantor (ex: Evidências - Chitãozinho)">
-          <button type="submit" id="btn-add-song" class="btn">Converter</button>
+          <input type="text" id="input-song-title" placeholder="Nome da música / Cantor">
+          <button type="submit" id="btn-add-song" class="btn">Salvar</button>
         </div>
       </form>
 
       <div class="section-title">
-        <span id="lbl-catalog-title">📋 Lista de Karaokês (<span id="total-songs">0</span>)</span>
+        <span id="lbl-catalog-title">📋 Meus Karaokês Numerados (0)</span>
       </div>
 
-      <input type="text" id="input-search" class="search-bar" placeholder="🔍 Filtrar por número ou nome da música...">
+      <input type="text" id="input-search" placeholder="🔍 Filtrar por número ou nome na lista...">
 
       <div class="songs-list" id="songs-list"></div>
     </aside>
   </main>
 
+  <!-- MODAL DE LOGIN / CRIAÇÃO DE CONTA CRIPTOGRAFADA -->
+  <div class="modal-backdrop hidden" id="auth-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>🔐 Conta Criptografada</h2>
+        <button type="button" id="btn-close-auth" class="icon-btn">✕</button>
+      </div>
+
+      <div class="modal-tabs">
+        <button type="button" class="tab-btn active" id="tab-login">Entrar</button>
+        <button type="button" class="tab-btn" id="tab-register">Criar Conta</button>
+      </div>
+
+      <form id="form-auth" class="modal-form">
+        <input type="text" id="auth-username" placeholder="Nome de usuário (ex: lucas)" required autocomplete="username">
+        <input type="password" id="auth-password" placeholder="Senha secreta" required autocomplete="current-password">
+
+        <details class="repo-sync-box">
+          <summary style="cursor:pointer; color:var(--cyan); font-weight:600;">⚙️ Gravar direto no repositório GitHub (Opcional)</summary>
+          <p>Informe seu Token do GitHub para salvar o arquivo <code>usuarios_karaoke.json</code> criptografado direto no repositório:</p>
+          <input type="text" id="gh-owner" placeholder="Usuário GitHub (ex: lfdev1)" value="lfdev1">
+          <input type="text" id="gh-repo" placeholder="Repositório (ex: karaokeonline)" value="karaokeonline">
+          <input type="password" id="gh-token" placeholder="GitHub Personal Access Token (ghp_...)">
+        </details>
+
+        <button type="submit" id="btn-submit-auth" class="btn btn-green" style="padding:11px; font-size:0.95rem;">
+          Entrar na Conta
+        </button>
+      </form>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
+  <!-- Carrega o motor de contas criptografadas -->
+  <script src="auth.js"></script>
   <script>
-    const STORAGE_KEY = 'karaoke_online_catalog_v1';
+    const GUEST_STORAGE_KEY = 'karaoke_guest_songs_v2';
 
     const I18N = {
       'pt-BR': {
         pageTitle: 'KaraokeOnline — Videokê Digital',
-        exportBtn: '💾 Exportar Lista',
-        importBtn: '📂 Importar',
-        stageTitle: 'Digite o número do karaokê para cantar!',
-        stageSub: 'Escolha um número na lista ao lado ou use o teclado abaixo.',
-        nonePlaying: 'Nenhuma música tocando',
+        loginBtn: '🔐 Entrar / Criar Conta',
+        searchPlaceholder: 'Digite o nome da música ou cantor (ex: Evidências)...',
+        searchBtn: '🔍 Buscar Karaokê',
+        searching: 'Buscando karaokês...',
+        playNow: '▶ Cantar Agora',
+        saveToAccount: '➕ Salvar Nº',
+        stageTitle: 'Pesquise uma música acima ou digite o número do karaokê!',
+        stageSub: 'Crie sua conta criptografada para salvar seus próprios karaokês numerados.',
+        nonePlaying: 'Nenhum karaokê tocando',
         waitingSel: 'Aguardando seleção',
         nextQueue: (n) => `⏭️ Próxima da Fila (${n})`,
         enterNum: '🔢 DIGITE O NÚMERO DO KARAOKÊ:',
         playBtn: '▶ TOCAR',
-        addTitle: '➕ Adicionar Link de Karaokê (YouTube)',
+        addTitle: '➕ Adicionar Link de Karaokê na Conta',
         urlPlaceholder: 'Cole o link do YouTube aqui...',
         numPlaceholder: 'Nº',
-        titlePlaceholder: 'Nome da música / Cantor (ex: Evidências - Chitãozinho)',
-        convertBtn: 'Converter',
-        catalogTitle: (n) => `📋 Lista de Karaokês (${n})`,
-        searchPlaceholder: '🔍 Filtrar por número ou nome da música...',
+        titlePlaceholder: 'Nome da música / Cantor',
+        saveBtn: 'Salvar',
+        catalogTitle: (n) => `📋 Meus Karaokês Numerados (${n})`,
+        filterPlaceholder: '🔍 Filtrar por número ou nome na lista...',
+        emptyList: 'Nenhum karaokê salvo ainda. Pesquise acima ou cole um link do YouTube!',
         notFoundCode: '⚠️ Número não encontrado na lista.',
-        invalidUrl: '⚠️ Link do YouTube inválido. Verifique e tente novamente.',
-        addedToast: (num, title) => `✅ Karaokê #${num} adicionado: ${title}`,
-        queuedToast: (num) => `➕ #${num} adicionado à fila!`,
-        queueEmpty: 'A fila está vazia.',
-        playTooltip: 'Tocar agora',
-        queueTooltip: 'Adicionar à fila',
-        delTooltip: 'Remover da lista'
+        invalidUrl: '⚠️ Link do YouTube inválido.',
+        addedToast: (num, title) => `✅ Karaokê #${num} salvo: ${title}`,
+        syncedToast: '☁️ Salvo e criptografado no repositório GitHub!',
+        localSavedToast: '🔒 Salvo criptografado no navegador! Use "Baixar Cofre" se quiser subir manualmente.'
       },
       'pt-PT': {
         pageTitle: 'KaraokeOnline — Karaoke Digital',
-        exportBtn: '💾 Exportar Lista',
-        importBtn: '📂 Importar',
-        stageTitle: 'Introduza o número do karaoke para cantar!',
-        stageSub: 'Escolha um número na lista ao lado ou use o teclado abaixo.',
-        nonePlaying: 'Nenhuma música a tocar',
+        loginBtn: '🔐 Entrar / Criar Conta',
+        searchPlaceholder: 'Introduza o nome da música ou artista...',
+        searchBtn: '🔍 Pesquisar Karaoke',
+        searching: 'A pesquisar karaokes...',
+        playNow: '▶ Cantar Agora',
+        saveToAccount: '➕ Guardar N.º',
+        stageTitle: 'Pesquise uma música acima ou introduza o número do karaoke!',
+        stageSub: 'Crie a sua conta encriptada para guardar os seus karaokes numerados.',
+        nonePlaying: 'Nenhum karaoke a tocar',
         waitingSel: 'A aguardar seleção',
         nextQueue: (n) => `⏭️ Seguinte na Fila (${n})`,
         enterNum: '🔢 INTRODUZA O NÚMERO DO KARAOKE:',
         playBtn: '▶ TOCAR',
-        addTitle: '➕ Adicionar Link de Karaoke (YouTube)',
+        addTitle: '➕ Adicionar Link de Karaoke na Conta',
         urlPlaceholder: 'Cole o link do YouTube aqui...',
         numPlaceholder: 'N.º',
         titlePlaceholder: 'Nome da música / Artista',
-        convertBtn: 'Converter',
-        catalogTitle: (n) => `📋 Lista de Karaokes (${n})`,
-        searchPlaceholder: '🔍 Pesquisar por número ou nome...',
+        saveBtn: 'Guardar',
+        catalogTitle: (n) => `📋 Os Meus Karaokes Numerados (${n})`,
+        filterPlaceholder: '🔍 Filtrar por número ou nome na lista...',
+        emptyList: 'Nenhum karaoke guardado ainda. Pesquise acima ou cole um link do YouTube!',
         notFoundCode: '⚠️ Número não encontrado na lista.',
-        invalidUrl: '⚠️ Link do YouTube inválido. Verifique e tente novamente.',
-        addedToast: (num, title) => `✅ Karaoke #${num} adicionado: ${title}`,
-        queuedToast: (num) => `➕ #${num} adicionado à fila!`,
-        queueEmpty: 'A fila está vazia.',
-        playTooltip: 'Tocar agora',
-        queueTooltip: 'Adicionar à fila',
-        delTooltip: 'Remover da lista'
+        invalidUrl: '⚠️ Link do YouTube inválido.',
+        addedToast: (num, title) => `✅ Karaoke #${num} guardado: ${title}`,
+        syncedToast: '☁️ Guardado e encriptado no repositório GitHub!',
+        localSavedToast: '🔒 Guardado encriptado no navegador!'
       },
       'en-US': {
         pageTitle: 'KaraokeOnline — Digital Karaoke Jukebox',
-        exportBtn: '💾 Export List',
-        importBtn: '📂 Import',
-        stageTitle: 'Enter a karaoke number to start singing!',
-        stageSub: 'Pick a number from the catalog or use the keypad below.',
-        nonePlaying: 'No track playing',
+        loginBtn: '🔐 Sign In / Create Account',
+        searchPlaceholder: 'Enter song title or artist (e.g. Bohemian Rhapsody)...',
+        searchBtn: '🔍 Search Karaoke',
+        searching: 'Searching karaoke tracks...',
+        playNow: '▶ Sing Now',
+        saveToAccount: '➕ Save #',
+        stageTitle: 'Search a song above or enter a karaoke number!',
+        stageSub: 'Create an encrypted account to save your custom numbered karaoke list.',
+        nonePlaying: 'No karaoke playing',
         waitingSel: 'Waiting for selection',
         nextQueue: (n) => `⏭️ Next in Queue (${n})`,
         enterNum: '🔢 ENTER KARAOKE NUMBER:',
         playBtn: '▶ PLAY',
-        addTitle: '➕ Add YouTube Karaoke Link',
-        urlPlaceholder: 'Paste YouTube link here...',
-        numPlaceholder: 'No.',
-        titlePlaceholder: 'Song title / Artist (e.g. Bohemian Rhapsody - Queen)',
-        convertBtn: 'Convert',
-        catalogTitle: (n) => `📋 Karaoke List (${n})`,
-        searchPlaceholder: '🔍 Filter by number or song title...',
-        notFoundCode: '⚠️ Number not found in catalog.',
-        invalidUrl: '⚠️ Invalid YouTube link. Please check and try again.',
-        addedToast: (num, title) => `✅ Karaoke #${num} added: ${title}`,
-        queuedToast: (num) => `➕ #${num} added to queue!`,
-        queueEmpty: 'The queue is empty.',
-        playTooltip: 'Play now',
-        queueTooltip: 'Add to queue',
-        delTooltip: 'Remove from list'
-      },
-      'en-GB': {
-        pageTitle: 'KaraokeOnline — Digital Karaoke Jukebox',
-        exportBtn: '💾 Export List',
-        importBtn: '📂 Import',
-        stageTitle: 'Enter a karaoke number to start singing!',
-        stageSub: 'Pick a number from the catalogue or use the keypad below.',
-        nonePlaying: 'No track playing',
-        waitingSel: 'Waiting for selection',
-        nextQueue: (n) => `⏭️ Next in Queue (${n})`,
-        enterNum: '🔢 ENTER KARAOKE NUMBER:',
-        playBtn: '▶ PLAY',
-        addTitle: '➕ Add YouTube Karaoke Link',
+        addTitle: '➕ Add Karaoke Link to Account',
         urlPlaceholder: 'Paste YouTube link here...',
         numPlaceholder: 'No.',
         titlePlaceholder: 'Song title / Artist',
-        convertBtn: 'Convert',
-        catalogTitle: (n) => `📋 Karaoke List (${n})`,
-        searchPlaceholder: '🔍 Filter by number or song title...',
-        notFoundCode: '⚠️ Number not found in catalogue.',
-        invalidUrl: '⚠️ Invalid YouTube link. Please check and try again.',
-        addedToast: (num, title) => `✅ Karaoke #${num} added: ${title}`,
-        queuedToast: (num) => `➕ #${num} added to queue!`,
-        queueEmpty: 'The queue is empty.',
-        playTooltip: 'Play now',
-        queueTooltip: 'Add to queue',
-        delTooltip: 'Remove from list'
+        saveBtn: 'Save',
+        catalogTitle: (n) => `📋 My Numbered Karaoke List (${n})`,
+        filterPlaceholder: '🔍 Filter by number or title...',
+        emptyList: 'No karaoke saved yet. Search above or paste a YouTube link!',
+        notFoundCode: '⚠️ Number not found in list.',
+        invalidUrl: '⚠️ Invalid YouTube link.',
+        addedToast: (num, title) => `✅ Karaoke #${num} saved: ${title}`,
+        syncedToast: '☁️ Saved & encrypted to GitHub repository!',
+        localSavedToast: '🔒 Saved encrypted locally!'
+      },
+      'en-GB': {
+        pageTitle: 'KaraokeOnline — Digital Karaoke Jukebox',
+        loginBtn: '🔐 Sign In / Create Account',
+        searchPlaceholder: 'Enter song title or artist...',
+        searchBtn: '🔍 Search Karaoke',
+        searching: 'Searching karaoke tracks...',
+        playNow: '▶ Sing Now',
+        saveToAccount: '➕ Save No.',
+        stageTitle: 'Search a song above or enter a karaoke number!',
+        stageSub: 'Create an encrypted account to save your custom numbered karaoke list.',
+        nonePlaying: 'No karaoke playing',
+        waitingSel: 'Waiting for selection',
+        nextQueue: (n) => `⏭️ Next in Queue (${n})`,
+        enterNum: '🔢 ENTER KARAOKE NUMBER:',
+        playBtn: '▶ PLAY',
+        addTitle: '➕ Add Karaoke Link to Account',
+        urlPlaceholder: 'Paste YouTube link here...',
+        numPlaceholder: 'No.',
+        titlePlaceholder: 'Song title / Artist',
+        saveBtn: 'Save',
+        catalogTitle: (n) => `📋 My Numbered Karaoke List (${n})`,
+        filterPlaceholder: '🔍 Filter by number or title...',
+        emptyList: 'No karaoke saved yet. Search above or paste a YouTube link!',
+        notFoundCode: '⚠️ Number not found in list.',
+        invalidUrl: '⚠️ Invalid YouTube link.',
+        addedToast: (num, title) => `✅ Karaoke #${num} saved: ${title}`,
+        syncedToast: '☁️ Saved & encrypted to GitHub repository!',
+        localSavedToast: '🔒 Saved encrypted locally!'
       },
       'de': {
         pageTitle: 'KaraokeOnline — Digitale Karaoke-Box',
-        exportBtn: '💾 Liste exportieren',
-        importBtn: '📂 Importieren',
-        stageTitle: 'Karaoke-Nummer eingeben und loslegen!',
-        stageSub: 'Wähle eine Nummer aus der Liste oder nutze das Tastenfeld.',
-        nonePlaying: 'Kein Titel aktiv',
+        loginBtn: '🔐 Anmelden / Konto erstellen',
+        searchPlaceholder: 'Songtitel oder Künstler eingeben...',
+        searchBtn: '🔍 Karaoke suchen',
+        searching: 'Karaoke-Titel werden gesucht...',
+        playNow: '▶ Jetzt singen',
+        saveToAccount: '➕ Speichern Nr.',
+        stageTitle: 'Oben nach einem Song suchen oder Karaoke-Nummer eingeben!',
+        stageSub: 'Erstelle ein verschlüsseltes Konto, um deine eigene Liste zu speichern.',
+        nonePlaying: 'Kein Karaoke aktiv',
         waitingSel: 'Warte auf Auswahl',
         nextQueue: (n) => `⏭️ Nächster in Warteschlange (${n})`,
         enterNum: '🔢 KARAOKE-NUMMER EINGEBEN:',
         playBtn: '▶ START',
-        addTitle: '➕ YouTube-Karaoke-Link hinzufügen',
+        addTitle: '➕ Karaoke-Link zum Konto hinzufügen',
         urlPlaceholder: 'YouTube-Link hier einfügen...',
         numPlaceholder: 'Nr.',
         titlePlaceholder: 'Songtitel / Künstler',
-        convertBtn: 'Umwandeln',
-        catalogTitle: (n) => `📋 Karaoke-Liste (${n})`,
-        searchPlaceholder: '🔍 Nach Nummer oder Titel filtern...',
-        notFoundCode: '⚠️ Nummer nicht in der Liste gefunden.',
+        saveBtn: 'Speichern',
+        catalogTitle: (n) => `📋 Meine Karaoke-Liste (${n})`,
+        filterPlaceholder: '🔍 Nach Nummer oder Titel filtern...',
+        emptyList: 'Noch keine Karaokes gespeichert. Oben suchen oder Link einfügen!',
+        notFoundCode: '⚠️ Nummer nicht gefunden.',
         invalidUrl: '⚠️ Ungültiger YouTube-Link.',
-        addedToast: (num, title) => `✅ Karaoke #${num} hinzugefügt: ${title}`,
-        queuedToast: (num) => `➕ #${num} zur Warteschlange hinzugefügt!`,
-        queueEmpty: 'Die Warteschlange ist leer.',
-        playTooltip: 'Jetzt abspielen',
-        queueTooltip: 'Zur Warteschlange',
-        delTooltip: 'Entfernen'
+        addedToast: (num, title) => `✅ Karaoke #${num} gespeichert: ${title}`,
+        syncedToast: '☁️ Verschlüsselt im GitHub-Repository gespeichert!',
+        localSavedToast: '🔒 Lokal verschlüsselt gespeichert!'
       }
     };
 
-    // Catálogo inicial pré-carregado para testar imediatamente
-    const DEFAULT_SONGS = [
-      { number: 1, videoId: 'ePjtnSPFWK8', title: 'Evidências — Chitãozinho & Xororó (Karaokê)' },
-      { number: 2, videoId: 'fJ9rUzIMcZQ', title: 'Bohemian Rhapsody — Queen (Karaokê)' },
-      { number: 3, videoId: 'kJQP7kiw5Fk', title: 'Despacito — Luis Fonsi (Karaokê)' },
-      { number: 4, videoId: 'JGwWNGJdvx8', title: 'Shape of You — Ed Sheeran (Karaokê)' },
-      { number: 5, videoId: 'YR5ApYxkU-U', title: 'Another Brick In The Wall — Pink Floyd (Karaokê)' }
-    ];
-
-    let catalog = loadCatalog();
+    let catalog = loadGuestSongs();
+    let activeUser = null;
+    let authMode = 'login'; // 'login' | 'register'
     let currentPlayingNumber = null;
     let queue = [];
 
@@ -739,6 +993,7 @@
     const songsListEl = document.getElementById('songs-list');
     const inputSearch = document.getElementById('input-search');
     const toastEl = document.getElementById('toast');
+    const searchResultsGrid = document.getElementById('search-results-grid');
 
     function t() {
       return I18N[langSelect.value] || I18N['pt-BR'];
@@ -748,42 +1003,44 @@
       toastEl.textContent = msg;
       toastEl.style.background = isError ? '#dc2626' : '#10b981';
       toastEl.classList.add('show');
-      setTimeout(() => toastEl.classList.remove('show'), 2800);
+      setTimeout(() => toastEl.classList.remove('show'), 3200);
     }
 
     function formatNumber(num) {
       return String(num).padStart(2, '0');
     }
 
-    function loadCatalog() {
+    function loadGuestSongs() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-        }
-      } catch (e) {
-        console.warn(e);
+        const saved = JSON.parse(localStorage.getItem(GUEST_STORAGE_KEY) || '[]');
+        return Array.isArray(saved) ? saved : [];
+      } catch {
+        return [];
       }
-      return [...DEFAULT_SONGS];
     }
 
-    function saveCatalog() {
+    async function persistCurrentCatalog() {
       catalog.sort((a, b) => a.number - b.number);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(catalog));
+      if (activeUser && window.karaokeVault) {
+        const res = await window.karaokeVault.saveUserSongs(catalog);
+        if (res.syncResult?.synced) {
+          showToast(t().syncedToast);
+        } else {
+          showToast(t().localSavedToast);
+        }
+      } else {
+        localStorage.setItem(GUEST_STORAGE_KEY, JSON.stringify(catalog));
+      }
     }
 
-    // Extrai o ID do vídeo de qualquer formato de URL do YouTube
     function extractYouTubeId(url) {
       if (!url) return null;
       const trimmed = url.trim();
       if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
-
       const patterns = [
         /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/v\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/,
         /[?&]v=([a-zA-Z0-9_-]{11})/
       ];
-
       for (const regex of patterns) {
         const match = trimmed.match(regex);
         if (match && match[1]) return match[1];
@@ -795,50 +1052,165 @@
       if (catalog.length === 0) return 1;
       const used = new Set(catalog.map(s => s.number));
       let candidate = 1;
-      while (used.has(candidate)) {
-        candidate++;
-      }
+      while (used.has(candidate)) candidate++;
       return candidate;
     }
 
-    async function fetchYouTubeTitle(videoId) {
-      try {
-        const oembedUrl = `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}&format=json`;
-        const res = await fetch(oembedUrl);
-        if (!res.ok) return null;
-        const data = await res.json();
-        return data.title || null;
-      } catch {
-        return null;
-      }
-    }
+    function playVideoDirect(videoId, title, badgeLabel = 'LIVE') {
+      document.getElementById('current-badge').textContent = badgeLabel;
+      document.getElementById('current-title').textContent = title;
+      document.getElementById('current-artist').textContent = `Karaoke Player`;
 
-    function playSongByNumber(num) {
-      const lang = t();
-      const targetNum = parseInt(num, 10);
-      const song = catalog.find(s => s.number === targetNum);
-
-      if (!song) {
-        showToast(lang.notFoundCode, true);
-        return;
-      }
-
-      currentPlayingNumber = song.number;
-      document.getElementById('current-badge').textContent = `#${formatNumber(song.number)}`;
-      document.getElementById('current-title').textContent = song.title;
-      document.getElementById('current-artist').textContent = `YouTube ID: ${song.videoId}`;
-
+      // Usa youtube-nocookie com modestbranding e recorte superior para esconder a barra do YouTube
       playerWrapper.innerHTML = `
         <iframe
-          src="https://www.youtube.com/embed/${song.videoId}?autoplay=1&rel=0"
-          title="${song.title}"
+          src="https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1&iv_load_policy=3"
+          title="${title}"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
           allowfullscreen>
         </iframe>
       `;
+    }
 
+    function playSongByNumber(num) {
+      const targetNum = parseInt(num, 10);
+      const song = catalog.find(s => s.number === targetNum);
+      if (!song) {
+        showToast(t().notFoundCode, true);
+        return;
+      }
+      currentPlayingNumber = song.number;
+      playVideoDirect(song.videoId, song.title, `#${formatNumber(song.number)}`);
       renderCatalog();
     }
+
+    async function addSongToCatalog(videoId, title, customNumber = null) {
+      let assignedNum = parseInt(customNumber, 10);
+      if (Number.isNaN(assignedNum) || assignedNum < 1) {
+        assignedNum = getNextAvailableNumber();
+      } else {
+        catalog = catalog.filter(s => s.number !== assignedNum);
+      }
+
+      catalog.push({
+        number: assignedNum,
+        videoId,
+        title: title.trim() || `Karaokê #${formatNumber(assignedNum)}`
+      });
+
+      await persistCurrentCatalog();
+      renderCatalog();
+      showToast(t().addedToast(formatNumber(assignedNum), title));
+    }
+
+    /* ----------------------------------------------------------------------
+       PESQUISA DE KARAOKÊ ("karaoke " + NOME DA MÚSICA)
+       ---------------------------------------------------------------------- */
+
+    async function searchKaraokeTracks(rawQuery) {
+      const cleanQuery = rawQuery.trim();
+      if (!cleanQuery) return;
+
+      // Ecoa sempre a palavra "karaoke" + espaço na frente da pesquisa
+      const finalQuery = /^karaok[eê]\b/i.test(cleanQuery)
+        ? cleanQuery
+        : `karaoke ${cleanQuery}`;
+
+      searchResultsGrid.classList.remove('hidden');
+      searchResultsGrid.innerHTML = `<div style="color:var(--cyan); padding:8px;">${t().searching} ("${finalQuery}")</div>`;
+
+      const pipedInstances = [
+        'https://pipedapi.kavin.rocks',
+        'https://pipedapi.tokhmi.xyz',
+        'https://api.piped.projectsegfau.lt'
+      ];
+
+      for (const base of pipedInstances) {
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 5500);
+          const res = await fetch(`${base}/search?q=${encodeURIComponent(finalQuery)}&filter=videos`, {
+            signal: controller.signal
+          });
+          clearTimeout(timer);
+
+          if (!res.ok) continue;
+          const data = await res.json();
+          const items = Array.isArray(data.items) ? data.items.slice(0, 6) : [];
+
+          if (items.length > 0) {
+            renderSearchResults(
+              items.map(item => ({
+                videoId: (item.url || '').split('v=')[1] || '',
+                title: item.title || finalQuery,
+                thumb: item.thumbnail || ''
+              })).filter(v => v.videoId.length === 11)
+            );
+            return;
+          }
+        } catch {
+          // Tenta próxima instância pública
+        }
+      }
+
+      // Fallback direto caso instâncias públicas estejam ocupadas: player integrado de busca
+      searchResultsGrid.innerHTML = `
+        <div class="yt-result-card" style="grid-column: 1 / -1;">
+          <strong>🔎 Pesquisa pronta: "${finalQuery}"</strong>
+          <div class="yt-result-actions">
+            <button type="button" class="btn btn-cyan" id="btn-fallback-embed">▶ Carregar Resultados no Palco</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('btn-fallback-embed')?.addEventListener('click', () => {
+        playerWrapper.innerHTML = `
+          <iframe
+            src="https://www.youtube-nocookie.com/embed?listType=search&list=${encodeURIComponent(finalQuery)}&autoplay=1"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen>
+          </iframe>
+        `;
+      });
+    }
+
+    function renderSearchResults(videos) {
+      const lang = t();
+      searchResultsGrid.innerHTML = videos
+        .map(
+          (v, idx) => `
+          <div class="yt-result-card">
+            <div class="yt-result-top">
+              <img src="${v.thumb || `https://i.ytimg.com/vi/${v.videoId}/mqdefault.jpg`}" alt="">
+              <strong title="${v.title}">${v.title}</strong>
+            </div>
+            <div class="yt-result-actions">
+              <button type="button" class="btn btn-cyan" data-res-play="${idx}">${lang.playNow}</button>
+              <button type="button" class="btn btn-green" data-res-save="${idx}">${lang.saveToAccount}</button>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+
+      searchResultsGrid.querySelectorAll('[data-res-play]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = videos[Number(btn.getAttribute('data-res-play'))];
+          if (item) playVideoDirect(item.videoId, item.title, 'LIVE');
+        });
+      });
+
+      searchResultsGrid.querySelectorAll('[data-res-save]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = videos[Number(btn.getAttribute('data-res-save'))];
+          if (item) addSongToCatalog(item.videoId, item.title);
+        });
+      });
+    }
+
+    /* ----------------------------------------------------------------------
+       CATÁLOGO NUMERADO E INTERFACE
+       ---------------------------------------------------------------------- */
 
     function updateCodePreview() {
       const val = inputCode.value.trim();
@@ -858,15 +1230,21 @@
       const filter = inputSearch.value.trim().toLowerCase();
 
       const filtered = filter
-        ? catalog.filter(s =>
-            formatNumber(s.number).includes(filter) ||
-            String(s.number).includes(filter) ||
-            s.title.toLowerCase().includes(filter)
+        ? catalog.filter(
+            s =>
+              formatNumber(s.number).includes(filter) ||
+              String(s.number).includes(filter) ||
+              s.title.toLowerCase().includes(filter)
           )
         : catalog;
 
-      document.getElementById('lbl-catalog-title').innerHTML = lang.catalogTitle(catalog.length);
+      document.getElementById('lbl-catalog-title').textContent = lang.catalogTitle(catalog.length);
       document.getElementById('btn-next-queue').innerHTML = lang.nextQueue(queue.length);
+
+      if (filtered.length === 0) {
+        songsListEl.innerHTML = `<div style="color:var(--text-muted); font-size:0.85rem; text-align:center; padding:18px;">${lang.emptyList}</div>`;
+        return;
+      }
 
       songsListEl.innerHTML = filtered
         .map(song => {
@@ -877,13 +1255,13 @@
                 <span class="song-num">${formatNumber(song.number)}</span>
                 <div class="song-meta">
                   <strong>${song.title}</strong>
-                  <small>youtu.be/${song.videoId}</small>
+                  <small>ID: ${song.videoId}</small>
                 </div>
               </div>
               <div class="song-actions">
-                <button type="button" class="icon-btn" data-play="${song.number}" title="${lang.playTooltip}">▶</button>
-                <button type="button" class="icon-btn" data-queue="${song.number}" title="${lang.queueTooltip}">➕</button>
-                <button type="button" class="icon-btn del" data-del="${song.number}" title="${lang.delTooltip}">🗑️</button>
+                <button type="button" class="icon-btn" data-play="${song.number}">▶</button>
+                <button type="button" class="icon-btn" data-queue="${song.number}">➕</button>
+                <button type="button" class="icon-btn del" data-del="${song.number}">🗑️</button>
               </div>
             </div>
           `;
@@ -904,36 +1282,45 @@
           const num = Number(el.getAttribute('data-queue'));
           queue.push(num);
           renderCatalog();
-          showToast(lang.queuedToast(formatNumber(num)));
+          showToast(`➕ #${formatNumber(num)} adicionado à fila!`);
         });
       });
 
       songsListEl.querySelectorAll('[data-del]').forEach(el => {
-        el.addEventListener('click', () => {
+        el.addEventListener('click', async () => {
           const num = Number(el.getAttribute('data-del'));
           catalog = catalog.filter(s => s.number !== num);
-          saveCatalog();
+          await persistCurrentCatalog();
           renderCatalog();
         });
       });
+    }
+
+    function updateAuthUI() {
+      const guestControls = document.getElementById('guest-controls');
+      const loggedControls = document.getElementById('logged-controls');
+      if (activeUser) {
+        guestControls.style.display = 'none';
+        loggedControls.style.display = 'flex';
+        document.getElementById('active-username').textContent = activeUser;
+      } else {
+        guestControls.style.display = 'flex';
+        loggedControls.style.display = 'none';
+      }
     }
 
     function applyTranslations() {
       const lang = t();
       document.documentElement.lang = langSelect.value;
       document.title = lang.pageTitle;
-      document.getElementById('btn-export').textContent = lang.exportBtn;
-      document.getElementById('btn-import').textContent = lang.importBtn;
+      document.getElementById('btn-open-auth').textContent = lang.loginBtn;
+      document.getElementById('input-karaoke-query').placeholder = lang.searchPlaceholder;
+      document.getElementById('btn-search-karaoke').textContent = lang.searchBtn;
 
       const stageTitle = document.getElementById('lbl-stage-title');
       const stageSub = document.getElementById('lbl-stage-sub');
       if (stageTitle) stageTitle.textContent = lang.stageTitle;
       if (stageSub) stageSub.textContent = lang.stageSub;
-
-      if (currentPlayingNumber === null) {
-        document.getElementById('current-title').textContent = lang.nonePlaying;
-        document.getElementById('current-artist').textContent = lang.waitingSel;
-      }
 
       document.getElementById('lbl-enter-num').textContent = lang.enterNum;
       document.getElementById('btn-play-code').textContent = lang.playBtn;
@@ -941,62 +1328,51 @@
       document.getElementById('input-yt-url').placeholder = lang.urlPlaceholder;
       document.getElementById('input-custom-num').placeholder = lang.numPlaceholder;
       document.getElementById('input-song-title').placeholder = lang.titlePlaceholder;
-      document.getElementById('btn-add-song').textContent = lang.convertBtn;
-      inputSearch.placeholder = lang.searchPlaceholder;
-
+      document.getElementById('btn-add-song').textContent = lang.saveBtn;
+      inputSearch.placeholder = lang.filterPlaceholder;
       renderCatalog();
     }
 
-    // Adicionar link do YouTube e converter em número
+    /* ----------------------------------------------------------------------
+       EVENTOS DE PESQUISA, TECLADO E MODAL DE CONTA
+       ---------------------------------------------------------------------- */
+
+    document.getElementById('form-search-karaoke').addEventListener('submit', (e) => {
+      e.preventDefault();
+      searchKaraokeTracks(document.getElementById('input-karaoke-query').value);
+    });
+
     document.getElementById('form-add-song').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const lang = t();
-
       const urlInput = document.getElementById('input-yt-url');
       const titleInput = document.getElementById('input-song-title');
       const numInput = document.getElementById('input-custom-num');
 
       const videoId = extractYouTubeId(urlInput.value);
       if (!videoId) {
-        showToast(lang.invalidUrl, true);
+        showToast(t().invalidUrl, true);
         return;
-      }
-
-      let assignedNum = parseInt(numInput.value, 10);
-      if (Number.isNaN(assignedNum) || assignedNum < 1) {
-        assignedNum = getNextAvailableNumber();
-      } else {
-        // Remove eventual item anterior com o mesmo número se o usuário escolheu substituir
-        catalog = catalog.filter(s => s.number !== assignedNum);
       }
 
       let songTitle = titleInput.value.trim();
       if (!songTitle) {
-        const fetchedTitle = await fetchYouTubeTitle(videoId);
-        songTitle = fetchedTitle || `Karaokê #${formatNumber(assignedNum)}`;
+        try {
+          const res = await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}&format=json`);
+          if (res.ok) {
+            const data = await res.json();
+            songTitle = data.title || '';
+          }
+        } catch {}
       }
 
-      catalog.push({
-        number: assignedNum,
-        videoId,
-        title: songTitle
-      });
-
-      saveCatalog();
-      renderCatalog();
-
+      await addSongToCatalog(videoId, songTitle || `Karaokê (${videoId})`, numInput.value);
       urlInput.value = '';
       titleInput.value = '';
       numInput.value = '';
-
-      showToast(lang.addedToast(formatNumber(assignedNum), songTitle));
     });
 
-    // Tocar pelo número digitado
     document.getElementById('btn-play-code').addEventListener('click', () => {
-      if (inputCode.value.trim()) {
-        playSongByNumber(inputCode.value);
-      }
+      if (inputCode.value.trim()) playSongByNumber(inputCode.value);
     });
 
     inputCode.addEventListener('input', () => {
@@ -1005,17 +1381,13 @@
     });
 
     inputCode.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && inputCode.value.trim()) {
-        playSongByNumber(inputCode.value);
-      }
+      if (e.key === 'Enter' && inputCode.value.trim()) playSongByNumber(inputCode.value);
     });
 
-    // Teclado numérico estilo Videokê
     document.getElementById('keypad').addEventListener('click', (e) => {
       const btn = e.target.closest('.key-btn');
       if (!btn) return;
       const key = btn.getAttribute('data-key');
-
       if (key === 'C') {
         inputCode.value = '';
         updateCodePreview();
@@ -1027,12 +1399,8 @@
       }
     });
 
-    // Próxima música da fila
     document.getElementById('btn-next-queue').addEventListener('click', () => {
-      if (queue.length === 0) {
-        showToast(t().queueEmpty, true);
-        return;
-      }
+      if (queue.length === 0) return;
       const nextNum = queue.shift();
       inputCode.value = formatNumber(nextNum);
       updateCodePreview();
@@ -1042,40 +1410,109 @@
     inputSearch.addEventListener('input', renderCatalog);
     langSelect.addEventListener('change', applyTranslations);
 
-    // Exportar / Importar catálogo em JSON
-    document.getElementById('btn-export').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(catalog, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'karaokeonline-lista.json';
-      a.click();
+    // Modal de Autenticação
+    const authModal = document.getElementById('auth-modal');
+    const tabLogin = document.getElementById('tab-login');
+    const tabRegister = document.getElementById('tab-register');
+    const btnSubmitAuth = document.getElementById('btn-submit-auth');
+
+    document.getElementById('btn-open-auth').addEventListener('click', () => {
+      const savedGh = window.karaokeVault?.getGitHubConfig();
+      if (savedGh) {
+        document.getElementById('gh-owner').value = savedGh.owner;
+        document.getElementById('gh-repo').value = savedGh.repo;
+        document.getElementById('gh-token').value = savedGh.token;
+      }
+      authModal.classList.remove('hidden');
     });
 
-    document.getElementById('btn-import').addEventListener('click', () => {
-      document.getElementById('file-import').click();
+    document.getElementById('btn-close-auth').addEventListener('click', () => {
+      authModal.classList.add('hidden');
     });
 
-    document.getElementById('file-import').addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        try {
-          const imported = JSON.parse(ev.target.result);
-          if (Array.isArray(imported)) {
-            catalog = imported.filter(item => item.number && item.videoId && item.title);
-            saveCatalog();
-            renderCatalog();
-            showToast('✅ Lista importada com sucesso!');
-          }
-        } catch {
-          showToast('⚠️ Arquivo inválido.', true);
+    tabLogin.addEventListener('click', () => {
+      authMode = 'login';
+      tabLogin.classList.add('active');
+      tabRegister.classList.remove('active');
+      btnSubmitAuth.textContent = 'Entrar na Conta';
+    });
+
+    tabRegister.addEventListener('click', () => {
+      authMode = 'register';
+      tabRegister.classList.add('active');
+      tabLogin.classList.remove('active');
+      btnSubmitAuth.textContent = 'Criar Conta Criptografada';
+    });
+
+    document.getElementById('form-auth').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('auth-username').value;
+      const password = document.getElementById('auth-password').value;
+      const ghOwner = document.getElementById('gh-owner').value;
+      const ghRepo = document.getElementById('gh-repo').value;
+      const ghToken = document.getElementById('gh-token').value;
+
+      if (ghToken.trim()) {
+        window.karaokeVault.saveGitHubConfig({
+          owner: ghOwner,
+          repo: ghRepo,
+          path: 'usuarios_karaoke.json',
+          token: ghToken
+        });
+      }
+
+      try {
+        btnSubmitAuth.disabled = true;
+        const result =
+          authMode === 'register'
+            ? await window.karaokeVault.registerAccount(username, password)
+            : await window.karaokeVault.loginAccount(username, password);
+
+        activeUser = result.username;
+        catalog = result.songs;
+        updateAuthUI();
+        renderCatalog();
+        authModal.classList.add('hidden');
+        document.getElementById('auth-password').value = '';
+
+        if (result.syncResult?.synced) {
+          showToast(`✅ Conta "${activeUser}" conectada e sincronizada com o GitHub!`);
+        } else {
+          showToast(`✅ Bem-vindo, ${activeUser}! Cofre criptografado ativo.`);
         }
-      };
-      reader.readAsText(file);
+      } catch (err) {
+        showToast(`⚠️ ${err.message}`, true);
+      } finally {
+        btnSubmitAuth.disabled = false;
+      }
     });
 
-    applyTranslations();
+    document.getElementById('btn-logout').addEventListener('click', () => {
+      window.karaokeVault.logout();
+      activeUser = null;
+      catalog = loadGuestSongs();
+      updateAuthUI();
+      renderCatalog();
+      showToast('Sessão encerrada.');
+    });
+
+    document.getElementById('btn-download-vault').addEventListener('click', () => {
+      window.karaokeVault.downloadEncryptedVaultFile();
+    });
+
+    // Inicialização e restauração de sessão
+    (async () => {
+      applyTranslations();
+      if (window.karaokeVault) {
+        const session = await window.karaokeVault.restoreSession();
+        if (session) {
+          activeUser = session.username;
+          catalog = session.songs;
+          updateAuthUI();
+          renderCatalog();
+        }
+      }
+    })();
   </script>
 </body>
 </html>
