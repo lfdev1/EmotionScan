@@ -2,20 +2,21 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KaraokeOnline — Videokê Digital</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>EmotionScan — lfdev</title>
+  <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
   <style>
     :root {
-      --bg-main: #090612;
-      --panel-bg: #130f26;
-      --card-bg: #1e183b;
-      --border: rgba(255, 255, 255, 0.14);
-      --pink: #ec4899;
-      --pink-hover: #db2777;
+      --bg-main: #060911;
+      --panel-bg: #101524;
+      --card-bg: #182036;
+      --border: rgba(56, 189, 248, 0.25);
+      --cyan: #38bdf8;
+      --cyan-hover: #0284c7;
       --purple: #8b5cf6;
-      --cyan: #22d3ee;
-      --gold: #fbbf24;
       --green: #10b981;
+      --gold: #fbbf24;
+      --pink: #ec4899;
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
     }
@@ -28,650 +29,253 @@
     }
 
     body {
-      background: radial-gradient(circle at top, #1d1138, var(--bg-main) 65%);
+      background: radial-gradient(circle at top, #15213b, var(--bg-main) 70%);
       color: var(--text-main);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
     }
 
-    /* Barra Superior */
     .topbar {
-      background: rgba(19, 15, 38, 0.94);
+      background: rgba(16, 21, 36, 0.94);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 22px;
+      padding: 12px 18px;
       display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      position: sticky;
-      top: 0;
-      z-index: 100;
+      gap: 10px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
     }
 
     .brand h1 {
-      font-size: 1.4rem;
-      background: linear-gradient(90deg, var(--cyan), var(--pink));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      font-size: 1.25rem;
+      color: var(--cyan);
       font-weight: 800;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
     }
 
-    .top-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
+    .dev-tag {
+      background: rgba(139, 92, 246, 0.22);
+      border: 1px solid rgba(139, 92, 246, 0.45);
+      color: #c4b5fd;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
     }
 
-    select, input {
+    select {
       background: var(--card-bg);
       border: 1px solid var(--border);
       color: var(--text-main);
-      padding: 8px 12px;
+      padding: 7px 10px;
       border-radius: 8px;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       outline: none;
     }
 
-    select:focus, input:focus {
-      border-color: var(--cyan);
+    .container {
+      flex: 1;
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 18px 14px;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Visor da Câmera */
+    .camera-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      max-height: 62vh;
+      background: #050811;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid rgba(56, 189, 248, 0.4);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    @media (min-width: 821px) {
+      .camera-stage {
+        aspect-ratio: 4 / 3;
+      }
+    }
+
+    video, canvas#overlay-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .mirror {
+      transform: scaleX(-1);
+    }
+
+    .scan-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+      box-shadow: 0 0 12px var(--cyan);
+      animation: scanMove 2.8s linear infinite;
+      pointer-events: none;
+      display: none;
+    }
+
+    .scan-line.active {
+      display: block;
+    }
+
+    @keyframes scanMove {
+      0% { top: 4%; }
+      50% { top: 94%; }
+      100% { top: 4%; }
+    }
+
+    .camera-placeholder {
+      text-align: center;
+      padding: 20px;
+      color: var(--text-muted);
+      z-index: 2;
+    }
+
+    .dominant-pill {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(10, 15, 28, 0.88);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--cyan);
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: 800;
+      color: #fff;
+      white-space: nowrap;
+      z-index: 5;
+      display: none;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 8px;
     }
 
     .btn {
-      background: var(--pink);
+      background: var(--cyan-hover);
       color: #fff;
       border: none;
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 0.88rem;
+      padding: 11px 10px;
+      border-radius: 10px;
+      font-size: 0.86rem;
       font-weight: 700;
       cursor: pointer;
-      transition: background 0.2s, transform 0.1s;
+      transition: opacity 0.15s, transform 0.1s;
     }
 
-    .btn:hover {
-      background: var(--pink-hover);
+    .btn:hover:not(:disabled) {
+      opacity: 0.92;
     }
 
-    .btn:active {
+    .btn:active:not(:disabled) {
       transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     .btn-secondary {
       background: var(--card-bg);
       border: 1px solid var(--border);
-      color: var(--text-main);
-    }
-
-    .btn-secondary:hover {
-      background: #2b2352;
-    }
-
-    .btn-cyan {
-      background: #0891b2;
-    }
-
-    .btn-cyan:hover {
-      background: #0e7490;
     }
 
     .btn-green {
       background: #059669;
     }
 
-    .btn-green:hover {
-      background: #047857;
-    }
-
-    .user-pill {
-      background: rgba(16, 185, 129, 0.18);
-      border: 1px solid rgba(16, 185, 129, 0.45);
-      color: #6ee7b7;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.84rem;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    /* Barra de Pesquisa Inteligente de Karaokê */
-    .karaoke-search-bar {
-      max-width: 1380px;
-      width: 100%;
-      margin: 16px auto 0;
-      padding: 0 20px;
-    }
-
-    .search-card {
-      background: var(--panel-bg);
-      border: 1px solid rgba(34, 211, 238, 0.35);
-      border-radius: 14px;
-      padding: 14px 18px;
+    /* Barras de Emoções */
+    .meters-list {
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35);
+      gap: 11px;
     }
 
-    .search-input-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .prefix-tag {
-      background: linear-gradient(135deg, var(--purple), var(--pink));
-      color: #fff;
-      font-weight: 800;
-      padding: 9px 14px;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      letter-spacing: 0.5px;
-      user-select: none;
-    }
-
-    #input-karaoke-query {
-      flex: 1;
-      min-width: 200px;
-      font-size: 1rem;
-      padding: 9px 14px;
-    }
-
-    .search-results-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 10px;
-    }
-
-    .search-results-grid.hidden {
-      display: none;
-    }
-
-    .yt-result-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
+    .meter-item {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      justify-content: space-between;
+      gap: 4px;
     }
 
-    .yt-result-top {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-    }
-
-    .yt-result-top img {
-      width: 84px;
-      height: 54px;
-      object-fit: cover;
-      border-radius: 6px;
-      background: #000;
-      flex-shrink: 0;
-    }
-
-    .yt-result-top strong {
-      font-size: 0.84rem;
-      line-height: 1.3;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .yt-result-actions {
-      display: flex;
-      gap: 6px;
-    }
-
-    .yt-result-actions button {
-      flex: 1;
-      padding: 6px 8px;
-      font-size: 0.78rem;
-    }
-
-    /* Layout Principal */
-    .workspace {
-      flex: 1;
-      max-width: 1380px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 18px 20px 24px;
-      display: grid;
-      grid-template-columns: 1.55fr 1fr;
-      gap: 20px;
-    }
-
-    @media (max-width: 980px) {
-      .workspace {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    /* Palco / Player (Esconde barra superior do YouTube) */
-    .stage-box {
-      background: var(--panel-bg);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
-    }
-
-    .player-wrapper {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #05030a;
-      border-radius: 12px;
-      overflow: hidden;
-      border: 1px solid rgba(34, 211, 238, 0.25);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    /* Recorta a barra superior de título/pesquisa do embed do YouTube */
-    .player-wrapper iframe {
-      position: absolute;
-      top: -60px;
-      left: 0;
-      width: 100%;
-      height: calc(100% + 60px);
-      border: none;
-    }
-
-    .stage-placeholder {
-      text-align: center;
-      padding: 24px;
-      color: var(--text-muted);
-    }
-
-    .stage-placeholder .mic-big {
-      font-size: 3.5rem;
-      margin-bottom: 10px;
-      display: block;
-    }
-
-    .now-playing-bar {
+    .meter-top {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      background: var(--card-bg);
-      padding: 12px 16px;
-      border-radius: 10px;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .now-playing-info {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .song-badge-num {
-      background: linear-gradient(135deg, var(--pink), var(--purple));
-      color: #fff;
-      font-weight: 800;
-      font-size: 1.15rem;
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* Console Numérico Estilo Videokê */
-    .videoke-console {
-      background: rgba(30, 24, 59, 0.7);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 16px;
-      align-items: center;
-    }
-
-    @media (max-width: 600px) {
-      .videoke-console {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .code-display-area {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .code-input-row {
-      display: flex;
-      gap: 8px;
-    }
-
-    #input-code {
-      flex: 1;
-      font-size: 1.6rem;
-      font-weight: 800;
-      text-align: center;
-      letter-spacing: 4px;
-      color: var(--gold);
-      background: #090612;
-      border: 2px solid var(--purple);
-      padding: 10px;
-      border-radius: 10px;
-      min-width: 0;
-    }
-
-    .code-preview {
-      font-size: 0.9rem;
-      color: var(--cyan);
-      min-height: 22px;
+      font-size: 0.85rem;
       font-weight: 600;
     }
 
-    .keypad {
-      display: grid;
-      grid-template-columns: repeat(3, 52px);
-      gap: 6px;
-      justify-content: center;
-    }
-
-    .key-btn {
-      height: 44px;
-      background: #251e47;
-      border: 1px solid var(--border);
-      color: #fff;
-      font-size: 1.1rem;
-      font-weight: 700;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: background 0.15s;
-    }
-
-    .key-btn:hover {
-      background: #372d66;
-    }
-
-    .key-btn.clear {
-      background: #7f1d1d;
-    }
-
-    .key-btn.go {
-      background: #059669;
-    }
-
-    /* Coluna Direita: Catálogo Numerado da Conta */
-    .catalog-box {
-      background: var(--panel-bg);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
-      max-height: calc(100vh - 150px);
-    }
-
-    @media (max-width: 980px) {
-      .catalog-box {
-        max-height: none;
-      }
-    }
-
-    .section-title {
-      font-size: 0.98rem;
-      font-weight: 700;
-      color: var(--cyan);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .add-form {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      background: var(--card-bg);
-      padding: 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-    }
-
-    .add-row {
-      display: flex;
-      gap: 8px;
-    }
-
-    .add-row input {
-      flex: 1;
-      min-width: 0;
-    }
-
-    #input-custom-num {
-      width: 78px;
-      flex: none;
-      text-align: center;
-      font-weight: bold;
-    }
-
-    .songs-list {
-      flex: 1;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding-right: 4px;
-    }
-
-    .song-item {
-      background: var(--card-bg);
-      border: 1px solid transparent;
-      border-radius: 10px;
-      padding: 10px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .song-item:hover {
-      border-color: rgba(34, 211, 238, 0.45);
-      background: #261f49;
-    }
-
-    .song-item.active {
-      border-color: var(--pink);
-      background: rgba(236, 72, 153, 0.15);
-    }
-
-    .song-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-      cursor: pointer;
-      flex: 1;
-    }
-
-    .song-num {
-      background: #090612;
-      color: var(--gold);
-      border: 1px solid rgba(251, 191, 36, 0.4);
-      font-weight: 800;
-      font-size: 0.95rem;
-      padding: 5px 9px;
-      border-radius: 7px;
-      font-variant-numeric: tabular-nums;
-      flex-shrink: 0;
-    }
-
-    .song-meta {
-      min-width: 0;
-    }
-
-    .song-meta strong {
-      display: block;
-      font-size: 0.9rem;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .song-meta small {
-      color: var(--text-muted);
-      font-size: 0.74rem;
-      display: block;
-    }
-
-    .song-actions {
-      display: flex;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .icon-btn {
-      background: rgba(255, 255, 255, 0.08);
-      border: none;
-      color: #fff;
-      width: 30px;
-      height: 30px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 0.85rem;
-      display: inline-flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .icon-btn:hover {
-      background: rgba(255, 255, 255, 0.2);
-    }
-
-    .icon-btn.del:hover {
-      background: #dc2626;
-    }
-
-    /* Modal de Conta Criptografada */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(5, 3, 12, 0.82);
-      backdrop-filter: blur(6px);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
-      z-index: 1500;
-    }
-
-    .modal-backdrop.hidden {
-      display: none;
-    }
-
-    .modal-card {
-      background: var(--panel-bg);
-      border: 1px solid var(--purple);
-      border-radius: 16px;
-      padding: 24px;
+    .meter-track {
       width: 100%;
-      max-width: 430px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
-    }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .modal-header h2 {
-      font-size: 1.2rem;
-      color: var(--gold);
-    }
-
-    .modal-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .tab-btn {
-      padding: 8px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
+      height: 9px;
       background: var(--card-bg);
-      color: var(--text-muted);
-      font-weight: 700;
-      cursor: pointer;
+      border-radius: 999px;
+      overflow: hidden;
     }
 
-    .tab-btn.active {
-      background: var(--purple);
-      color: #fff;
-      border-color: var(--purple);
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.2s ease;
     }
 
-    .modal-form {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .repo-sync-box {
-      background: rgba(9, 6, 18, 0.75);
-      border: 1px dashed rgba(34, 211, 238, 0.35);
-      padding: 10px;
-      border-radius: 10px;
+    .status-note {
       font-size: 0.78rem;
       color: var(--text-muted);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+      text-align: center;
     }
 
-    .toast {
-      position: fixed;
-      bottom: 18px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #10b981;
-      color: #fff;
-      padding: 9px 18px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
-      z-index: 2000;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s;
-    }
-
-    .toast.show {
-      opacity: 1;
+    .footer {
+      text-align: center;
+      padding: 12px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
     }
   </style>
 </head>
@@ -679,840 +283,419 @@
 
   <header class="topbar">
     <div class="brand">
-      <h1>🎤 KaraokeOnline</h1>
+      <h1>🎭 EmotionScan</h1>
+      <span class="dev-tag">lfdev</span>
     </div>
 
-    <div class="top-actions">
-      <select id="lang-select" aria-label="Idioma">
-        <option value="pt-BR">🇧🇷 PT-BR</option>
-        <option value="pt-PT">🇵🇹 PT-PT</option>
-        <option value="en-US">🇺🇸 EN-US</option>
-        <option value="en-GB">🇬🇧 EN-GB</option>
-        <option value="de">🇩🇪 DE</option>
-      </select>
-
-      <div id="guest-controls" style="display:flex; gap:8px;">
-        <button type="button" id="btn-open-auth" class="btn btn-green">🔐 Entrar / Criar Conta</button>
-      </div>
-
-      <div id="logged-controls" style="display:none; align-items:center; gap:8px; flex-wrap:wrap;">
-        <span class="user-pill">🔒 <span id="active-username">--</span></span>
-        <button type="button" id="btn-download-vault" class="btn btn-secondary" title="Baixar arquivo criptografado para subir no GitHub">📥 Baixar Cofre (.json)</button>
-        <button type="button" id="btn-logout" class="btn btn-secondary">Sair</button>
-      </div>
-    </div>
+    <select id="lang-select" aria-label="Idioma">
+      <option value="pt-BR">🇧🇷 PT-BR</option>
+      <option value="pt-PT">🇵🇹 PT-PT</option>
+      <option value="en-US">🇺🇸 EN-US</option>
+      <option value="en-GB">🇬🇧 EN-GB</option>
+      <option value="de">🇩🇪 DE</option>
+    </select>
   </header>
 
-  <!-- BARRA DE PESQUISA DE KARAOKÊ (ADICIONA "karaoke " AUTOMATICAMENTE NA FRENTE) -->
-  <section class="karaoke-search-bar">
-    <div class="search-card">
-      <form id="form-search-karaoke" class="search-input-group">
-        <span class="prefix-tag">karaoke +</span>
-        <input type="text" id="input-karaoke-query" placeholder="Digite o nome da música ou cantor (ex: Evidências)..." required>
-        <button type="submit" id="btn-search-karaoke" class="btn btn-cyan">🔍 Buscar Karaokê</button>
-      </form>
-      <div class="search-results-grid hidden" id="search-results-grid"></div>
-    </div>
-  </section>
-
-  <main class="workspace">
-    <!-- ESQUERDA: PALCO + TECLADO NUMÉRICO -->
-    <section class="stage-box">
-      <div class="player-wrapper" id="player-wrapper">
-        <div class="stage-placeholder" id="stage-placeholder">
-          <span class="mic-big">🎙️</span>
-          <h2 id="lbl-stage-title">Pesquise uma música acima ou digite o número do karaokê!</h2>
-          <p id="lbl-stage-sub" style="margin-top:6px; font-size:0.9rem;">Crie sua conta criptografada para salvar seus próprios karaokês numerados.</p>
+  <main class="container">
+    <!-- VISOR DA CÂMERA -->
+    <section class="card">
+      <div class="camera-stage" id="camera-stage">
+        <div class="camera-placeholder" id="cam-placeholder">
+          <div style="font-size:2.6rem; margin-bottom:8px;">📷</div>
+          <strong id="lbl-cam-ready" style="display:block; margin-bottom:4px;">Pronto para escanear</strong>
+          <small id="lbl-cam-sub">Toque em Ligar Câmera e aponte para o rosto</small>
         </div>
+        <video id="video-el" class="mirror" autoplay muted playsinline></video>
+        <canvas id="overlay-canvas" class="mirror"></canvas>
+        <div class="scan-line" id="scan-line"></div>
+        <div class="dominant-pill" id="dominant-pill">😐 Neutro • 0%</div>
       </div>
 
-      <div class="now-playing-bar">
-        <div class="now-playing-info">
-          <span class="song-badge-num" id="current-badge">--</span>
-          <div>
-            <strong id="current-title">Nenhum karaokê tocando</strong>
-            <small id="current-artist" style="color:var(--text-muted); display:block;">Aguardando seleção</small>
-          </div>
-        </div>
-        <button type="button" id="btn-next-queue" class="btn btn-cyan">⏭️ Próxima da Fila (<span id="queue-count">0</span>)</button>
+      <div class="btn-row">
+        <button type="button" id="btn-cam" class="btn">📷 Ligar Câmera</button>
+        <button type="button" id="btn-flip" class="btn btn-secondary" disabled>🔄 Virar</button>
+        <button type="button" id="btn-snap" class="btn btn-green" disabled>📸 Foto</button>
       </div>
 
-      <div class="videoke-console">
-        <div class="code-display-area">
-          <label for="input-code" id="lbl-enter-num" style="font-size:0.85rem; color:var(--text-muted); font-weight:600;">
-            🔢 DIGITE O NÚMERO DO KARAOKÊ:
-          </label>
-          <div class="code-input-row">
-            <input type="text" id="input-code" inputmode="numeric" maxlength="5" placeholder="01" autocomplete="off">
-            <button type="button" id="btn-play-code" class="btn" style="padding: 0 22px; font-size:1rem;">▶ TOCAR</button>
-          </div>
-          <div class="code-preview" id="code-preview"></div>
-        </div>
-
-        <div class="keypad" id="keypad">
-          <button type="button" class="key-btn" data-key="1">1</button>
-          <button type="button" class="key-btn" data-key="2">2</button>
-          <button type="button" class="key-btn" data-key="3">3</button>
-          <button type="button" class="key-btn" data-key="4">4</button>
-          <button type="button" class="key-btn" data-key="5">5</button>
-          <button type="button" class="key-btn" data-key="6">6</button>
-          <button type="button" class="key-btn" data-key="7">7</button>
-          <button type="button" class="key-btn" data-key="8">8</button>
-          <button type="button" class="key-btn" data-key="9">9</button>
-          <button type="button" class="key-btn clear" data-key="C">C</button>
-          <button type="button" class="key-btn" data-key="0">0</button>
-          <button type="button" class="key-btn go" data-key="OK">OK</button>
-        </div>
-      </div>
+      <div class="status-note" id="status-text">Carregando modelos de visão computacional...</div>
     </section>
 
-    <!-- DIREITA: ADICIONAR LINK + CATÁLOGO NUMERADO DA CONTA -->
-    <aside class="catalog-box">
-      <div class="section-title">
-        <span id="lbl-add-title">➕ Adicionar Link de Karaokê na Conta</span>
-      </div>
-
-      <form id="form-add-song" class="add-form">
-        <div class="add-row">
-          <input type="text" id="input-yt-url" placeholder="Cole o link do YouTube aqui..." required>
-          <input type="number" id="input-custom-num" min="1" max="99999" placeholder="Nº" title="Número opcional">
-        </div>
-        <div class="add-row">
-          <input type="text" id="input-song-title" placeholder="Nome da música / Cantor">
-          <button type="submit" id="btn-add-song" class="btn">Salvar</button>
-        </div>
-      </form>
-
-      <div class="section-title">
-        <span id="lbl-catalog-title">📋 Meus Karaokês Numerados (0)</span>
-      </div>
-
-      <input type="text" id="input-search" placeholder="🔍 Filtrar por número ou nome na lista...">
-
-      <div class="songs-list" id="songs-list"></div>
-    </aside>
+    <!-- PAINEL DE EMOÇÕES DETECTADAS -->
+    <section class="card">
+      <h2 id="lbl-analysis-title" style="font-size:1rem; color:var(--cyan);">🧠 Análise Facial em Tempo Real</h2>
+      <div class="meters-list" id="meters-list"></div>
+    </section>
   </main>
 
-  <!-- MODAL DE LOGIN / CRIAÇÃO DE CONTA CRIPTOGRAFADA -->
-  <div class="modal-backdrop hidden" id="auth-modal">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h2>🔐 Conta Criptografada</h2>
-        <button type="button" id="btn-close-auth" class="icon-btn">✕</button>
-      </div>
+  <footer class="footer">
+    <span>lfdev • Real-Time Facial Emotion Scanner • 100% On-Device</span>
+  </footer>
 
-      <div class="modal-tabs">
-        <button type="button" class="tab-btn active" id="tab-login">Entrar</button>
-        <button type="button" class="tab-btn" id="tab-register">Criar Conta</button>
-      </div>
-
-      <form id="form-auth" class="modal-form">
-        <input type="text" id="auth-username" placeholder="Nome de usuário (ex: lucas)" required autocomplete="username">
-        <input type="password" id="auth-password" placeholder="Senha secreta" required autocomplete="current-password">
-
-        <details class="repo-sync-box">
-          <summary style="cursor:pointer; color:var(--cyan); font-weight:600;">⚙️ Gravar direto no repositório GitHub (Opcional)</summary>
-          <p>Informe seu Token do GitHub para salvar o arquivo <code>usuarios_karaoke.json</code> criptografado direto no repositório:</p>
-          <input type="text" id="gh-owner" placeholder="Usuário GitHub (ex: lfdev1)" value="lfdev1">
-          <input type="text" id="gh-repo" placeholder="Repositório (ex: karaokeonline)" value="karaokeonline">
-          <input type="password" id="gh-token" placeholder="GitHub Personal Access Token (ghp_...)">
-        </details>
-
-        <button type="submit" id="btn-submit-auth" class="btn btn-green" style="padding:11px; font-size:0.95rem;">
-          Entrar na Conta
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <div class="toast" id="toast"></div>
-
-  <!-- Carrega o motor de contas criptografadas -->
-  <script src="auth.js"></script>
   <script>
-    const GUEST_STORAGE_KEY = 'karaoke_guest_songs_v2';
+    const MODEL_URL = 'https://justadudewhohacks.github.io/face-api.js/models';
 
     const I18N = {
       'pt-BR': {
-        pageTitle: 'KaraokeOnline — Videokê Digital',
-        loginBtn: '🔐 Entrar / Criar Conta',
-        searchPlaceholder: 'Digite o nome da música ou cantor (ex: Evidências)...',
-        searchBtn: '🔍 Buscar Karaokê',
-        searching: 'Buscando karaokês...',
-        playNow: '▶ Cantar Agora',
-        saveToAccount: '➕ Salvar Nº',
-        stageTitle: 'Pesquise uma música acima ou digite o número do karaokê!',
-        stageSub: 'Crie sua conta criptografada para salvar seus próprios karaokês numerados.',
-        nonePlaying: 'Nenhum karaokê tocando',
-        waitingSel: 'Aguardando seleção',
-        nextQueue: (n) => `⏭️ Próxima da Fila (${n})`,
-        enterNum: '🔢 DIGITE O NÚMERO DO KARAOKÊ:',
-        playBtn: '▶ TOCAR',
-        addTitle: '➕ Adicionar Link de Karaokê na Conta',
-        urlPlaceholder: 'Cole o link do YouTube aqui...',
-        numPlaceholder: 'Nº',
-        titlePlaceholder: 'Nome da música / Cantor',
-        saveBtn: 'Salvar',
-        catalogTitle: (n) => `📋 Meus Karaokês Numerados (${n})`,
-        filterPlaceholder: '🔍 Filtrar por número ou nome na lista...',
-        emptyList: 'Nenhum karaokê salvo ainda. Pesquise acima ou cole um link do YouTube!',
-        notFoundCode: '⚠️ Número não encontrado na lista.',
-        invalidUrl: '⚠️ Link do YouTube inválido.',
-        addedToast: (num, title) => `✅ Karaokê #${num} salvo: ${title}`,
-        syncedToast: '☁️ Salvo e criptografado no repositório GitHub!',
-        localSavedToast: '🔒 Salvo criptografado no navegador! Use "Baixar Cofre" se quiser subir manualmente.'
+        pageTitle: 'EmotionScan — lfdev',
+        camReady: 'Pronto para escanear',
+        camSub: 'Toque em Ligar Câmera e aponte para o rosto',
+        camStart: '📷 Ligar Câmera',
+        camStop: '⏹ Desligar',
+        flipBtn: '🔄 Virar',
+        snapBtn: '📸 Foto',
+        loadingModels: 'Carregando inteligência facial...',
+        modelsReady: 'IA pronta! Clique em Ligar Câmera.',
+        scanning: 'Escaneando expressões em tempo real (100% local)...',
+        noFace: 'Nenhum rosto enquadrado na câmera',
+        camError: '⚠️ Permissão de câmera negada ou indisponível (use HTTPS).',
+        analysisTitle: '🧠 Análise Facial em Tempo Real',
+        emotions: {
+          happy: '😄 Feliz',
+          neutral: '😐 Neutro',
+          surprised: '😲 Surpreso',
+          sad: '😢 Triste',
+          angry: '😠 Bravo',
+          fearful: '😨 Com Medo',
+          disgusted: '🤢 Nojo'
+        }
       },
       'pt-PT': {
-        pageTitle: 'KaraokeOnline — Karaoke Digital',
-        loginBtn: '🔐 Entrar / Criar Conta',
-        searchPlaceholder: 'Introduza o nome da música ou artista...',
-        searchBtn: '🔍 Pesquisar Karaoke',
-        searching: 'A pesquisar karaokes...',
-        playNow: '▶ Cantar Agora',
-        saveToAccount: '➕ Guardar N.º',
-        stageTitle: 'Pesquise uma música acima ou introduza o número do karaoke!',
-        stageSub: 'Crie a sua conta encriptada para guardar os seus karaokes numerados.',
-        nonePlaying: 'Nenhum karaoke a tocar',
-        waitingSel: 'A aguardar seleção',
-        nextQueue: (n) => `⏭️ Seguinte na Fila (${n})`,
-        enterNum: '🔢 INTRODUZA O NÚMERO DO KARAOKE:',
-        playBtn: '▶ TOCAR',
-        addTitle: '➕ Adicionar Link de Karaoke na Conta',
-        urlPlaceholder: 'Cole o link do YouTube aqui...',
-        numPlaceholder: 'N.º',
-        titlePlaceholder: 'Nome da música / Artista',
-        saveBtn: 'Guardar',
-        catalogTitle: (n) => `📋 Os Meus Karaokes Numerados (${n})`,
-        filterPlaceholder: '🔍 Filtrar por número ou nome na lista...',
-        emptyList: 'Nenhum karaoke guardado ainda. Pesquise acima ou cole um link do YouTube!',
-        notFoundCode: '⚠️ Número não encontrado na lista.',
-        invalidUrl: '⚠️ Link do YouTube inválido.',
-        addedToast: (num, title) => `✅ Karaoke #${num} guardado: ${title}`,
-        syncedToast: '☁️ Guardado e encriptado no repositório GitHub!',
-        localSavedToast: '🔒 Guardado encriptado no navegador!'
+        pageTitle: 'EmotionScan — lfdev',
+        camReady: 'Pronto para analisar',
+        camSub: 'Toque em Ligar Câmara e aponte para o rosto',
+        camStart: '📷 Ligar Câmara',
+        camStop: '⏹ Desligar',
+        flipBtn: '🔄 Virar',
+        snapBtn: '📸 Foto',
+        loadingModels: 'A carregar inteligência facial...',
+        modelsReady: 'IA pronta! Toque em Ligar Câmara.',
+        scanning: 'A analisar expressões em tempo real (100% local)...',
+        noFace: 'Nenhum rosto detetado na câmara',
+        camError: '⚠️ Permissão de câmara negada ou indisponível.',
+        analysisTitle: '🧠 Análise Facial em Tempo Real',
+        emotions: {
+          happy: '😄 Feliz',
+          neutral: '😐 Neutro',
+          surprised: '😲 Surpreendido',
+          sad: '😢 Triste',
+          angry: '😠 Zangado',
+          fearful: '😨 Com Medo',
+          disgusted: '🤢 Desgosto'
+        }
       },
       'en-US': {
-        pageTitle: 'KaraokeOnline — Digital Karaoke Jukebox',
-        loginBtn: '🔐 Sign In / Create Account',
-        searchPlaceholder: 'Enter song title or artist (e.g. Bohemian Rhapsody)...',
-        searchBtn: '🔍 Search Karaoke',
-        searching: 'Searching karaoke tracks...',
-        playNow: '▶ Sing Now',
-        saveToAccount: '➕ Save #',
-        stageTitle: 'Search a song above or enter a karaoke number!',
-        stageSub: 'Create an encrypted account to save your custom numbered karaoke list.',
-        nonePlaying: 'No karaoke playing',
-        waitingSel: 'Waiting for selection',
-        nextQueue: (n) => `⏭️ Next in Queue (${n})`,
-        enterNum: '🔢 ENTER KARAOKE NUMBER:',
-        playBtn: '▶ PLAY',
-        addTitle: '➕ Add Karaoke Link to Account',
-        urlPlaceholder: 'Paste YouTube link here...',
-        numPlaceholder: 'No.',
-        titlePlaceholder: 'Song title / Artist',
-        saveBtn: 'Save',
-        catalogTitle: (n) => `📋 My Numbered Karaoke List (${n})`,
-        filterPlaceholder: '🔍 Filter by number or title...',
-        emptyList: 'No karaoke saved yet. Search above or paste a YouTube link!',
-        notFoundCode: '⚠️ Number not found in list.',
-        invalidUrl: '⚠️ Invalid YouTube link.',
-        addedToast: (num, title) => `✅ Karaoke #${num} saved: ${title}`,
-        syncedToast: '☁️ Saved & encrypted to GitHub repository!',
-        localSavedToast: '🔒 Saved encrypted locally!'
+        pageTitle: 'EmotionScan — lfdev',
+        camReady: 'Ready to scan',
+        camSub: 'Tap Start Camera and point at a face',
+        camStart: '📷 Start Camera',
+        camStop: '⏹ Stop',
+        flipBtn: '🔄 Flip',
+        snapBtn: '📸 Snap',
+        loadingModels: 'Loading facial AI models...',
+        modelsReady: 'AI ready! Tap Start Camera.',
+        scanning: 'Scanning facial expressions live (100% on-device)...',
+        noFace: 'No face detected in frame',
+        camError: '⚠️ Camera permission denied or unavailable (HTTPS required).',
+        analysisTitle: '🧠 Real-Time Facial Analysis',
+        emotions: {
+          happy: '😄 Happy',
+          neutral: '😐 Neutral',
+          surprised: '😲 Surprised',
+          sad: '😢 Sad',
+          angry: '😠 Angry',
+          fearful: '😨 Fearful',
+          disgusted: '🤢 Disgusted'
+        }
       },
       'en-GB': {
-        pageTitle: 'KaraokeOnline — Digital Karaoke Jukebox',
-        loginBtn: '🔐 Sign In / Create Account',
-        searchPlaceholder: 'Enter song title or artist...',
-        searchBtn: '🔍 Search Karaoke',
-        searching: 'Searching karaoke tracks...',
-        playNow: '▶ Sing Now',
-        saveToAccount: '➕ Save No.',
-        stageTitle: 'Search a song above or enter a karaoke number!',
-        stageSub: 'Create an encrypted account to save your custom numbered karaoke list.',
-        nonePlaying: 'No karaoke playing',
-        waitingSel: 'Waiting for selection',
-        nextQueue: (n) => `⏭️ Next in Queue (${n})`,
-        enterNum: '🔢 ENTER KARAOKE NUMBER:',
-        playBtn: '▶ PLAY',
-        addTitle: '➕ Add Karaoke Link to Account',
-        urlPlaceholder: 'Paste YouTube link here...',
-        numPlaceholder: 'No.',
-        titlePlaceholder: 'Song title / Artist',
-        saveBtn: 'Save',
-        catalogTitle: (n) => `📋 My Numbered Karaoke List (${n})`,
-        filterPlaceholder: '🔍 Filter by number or title...',
-        emptyList: 'No karaoke saved yet. Search above or paste a YouTube link!',
-        notFoundCode: '⚠️ Number not found in list.',
-        invalidUrl: '⚠️ Invalid YouTube link.',
-        addedToast: (num, title) => `✅ Karaoke #${num} saved: ${title}`,
-        syncedToast: '☁️ Saved & encrypted to GitHub repository!',
-        localSavedToast: '🔒 Saved encrypted locally!'
+        pageTitle: 'EmotionScan — lfdev',
+        camReady: 'Ready to scan',
+        camSub: 'Tap Start Camera and point at a face',
+        camStart: '📷 Start Camera',
+        camStop: '⏹ Stop',
+        flipBtn: '🔄 Flip',
+        snapBtn: '📸 Snap',
+        loadingModels: 'Loading facial AI models...',
+        modelsReady: 'AI ready! Tap Start Camera.',
+        scanning: 'Scanning facial expressions live (100% on-device)...',
+        noFace: 'No face detected in frame',
+        camError: '⚠️ Camera permission denied or unavailable (HTTPS required).',
+        analysisTitle: '🧠 Real-Time Facial Analysis',
+        emotions: {
+          happy: '😄 Happy',
+          neutral: '😐 Neutral',
+          surprised: '😲 Surprised',
+          sad: '😢 Sad',
+          angry: '😠 Angry',
+          fearful: '😨 Fearful',
+          disgusted: '🤢 Disgusted'
+        }
       },
       'de': {
-        pageTitle: 'KaraokeOnline — Digitale Karaoke-Box',
-        loginBtn: '🔐 Anmelden / Konto erstellen',
-        searchPlaceholder: 'Songtitel oder Künstler eingeben...',
-        searchBtn: '🔍 Karaoke suchen',
-        searching: 'Karaoke-Titel werden gesucht...',
-        playNow: '▶ Jetzt singen',
-        saveToAccount: '➕ Speichern Nr.',
-        stageTitle: 'Oben nach einem Song suchen oder Karaoke-Nummer eingeben!',
-        stageSub: 'Erstelle ein verschlüsseltes Konto, um deine eigene Liste zu speichern.',
-        nonePlaying: 'Kein Karaoke aktiv',
-        waitingSel: 'Warte auf Auswahl',
-        nextQueue: (n) => `⏭️ Nächster in Warteschlange (${n})`,
-        enterNum: '🔢 KARAOKE-NUMMER EINGEBEN:',
-        playBtn: '▶ START',
-        addTitle: '➕ Karaoke-Link zum Konto hinzufügen',
-        urlPlaceholder: 'YouTube-Link hier einfügen...',
-        numPlaceholder: 'Nr.',
-        titlePlaceholder: 'Songtitel / Künstler',
-        saveBtn: 'Speichern',
-        catalogTitle: (n) => `📋 Meine Karaoke-Liste (${n})`,
-        filterPlaceholder: '🔍 Nach Nummer oder Titel filtern...',
-        emptyList: 'Noch keine Karaokes gespeichert. Oben suchen oder Link einfügen!',
-        notFoundCode: '⚠️ Nummer nicht gefunden.',
-        invalidUrl: '⚠️ Ungültiger YouTube-Link.',
-        addedToast: (num, title) => `✅ Karaoke #${num} gespeichert: ${title}`,
-        syncedToast: '☁️ Verschlüsselt im GitHub-Repository gespeichert!',
-        localSavedToast: '🔒 Lokal verschlüsselt gespeichert!'
+        pageTitle: 'EmotionScan — lfdev',
+        camReady: 'Bereit zum Scannen',
+        camSub: 'Kamera starten und auf ein Gesicht richten',
+        camStart: '📷 Kamera starten',
+        camStop: '⏹ Stopp',
+        flipBtn: '🔄 Wechseln',
+        snapBtn: '📸 Foto',
+        loadingModels: 'Gesichts-KI wird geladen...',
+        modelsReady: 'KI bereit! Kamera starten.',
+        scanning: 'Echtzeit-Erkennung aktiv (100% lokal)...',
+        noFace: 'Kein Gesicht im Bild erkannt',
+        camError: '⚠️ Kamerazugriff verweigert oder nicht verfügbar.',
+        analysisTitle: '🧠 Echtzeit-Gesichtsanalyse',
+        emotions: {
+          happy: '😄 Glücklich',
+          neutral: '😐 Neutral',
+          surprised: '😲 Überrascht',
+          sad: '😢 Traurig',
+          angry: '😠 Wütend',
+          fearful: '😨 Ängstlich',
+          disgusted: '🤢 Angewidert'
+        }
       }
     };
 
-    let catalog = loadGuestSongs();
-    let activeUser = null;
-    let authMode = 'login'; // 'login' | 'register'
-    let currentPlayingNumber = null;
-    let queue = [];
+    const EMOTION_META = [
+      { key: 'happy', color: '#10b981' },
+      { key: 'neutral', color: '#38bdf8' },
+      { key: 'surprised', color: '#fbbf24' },
+      { key: 'sad', color: '#60a5fa' },
+      { key: 'angry', color: '#ef4444' },
+      { key: 'fearful', color: '#a855f7' },
+      { key: 'disgusted', color: '#84cc16' }
+    ];
 
     const langSelect = document.getElementById('lang-select');
-    const playerWrapper = document.getElementById('player-wrapper');
-    const inputCode = document.getElementById('input-code');
-    const codePreview = document.getElementById('code-preview');
-    const songsListEl = document.getElementById('songs-list');
-    const inputSearch = document.getElementById('input-search');
-    const toastEl = document.getElementById('toast');
-    const searchResultsGrid = document.getElementById('search-results-grid');
+    const videoEl = document.getElementById('video-el');
+    const overlayCanvas = document.getElementById('overlay-canvas');
+    const camPlaceholder = document.getElementById('cam-placeholder');
+    const scanLine = document.getElementById('scan-line');
+    const dominantPill = document.getElementById('dominant-pill');
+    const btnCam = document.getElementById('btn-cam');
+    const btnFlip = document.getElementById('btn-flip');
+    const btnSnap = document.getElementById('btn-snap');
+    const statusText = document.getElementById('status-text');
+    const metersList = document.getElementById('meters-list');
+
+    let modelsLoaded = false;
+    let stream = null;
+    let facingMode = 'user'; // 'user' (frontal) | 'environment' (traseira)
+    let detectTimer = null;
+    let lastExpressions = null;
 
     function t() {
       return I18N[langSelect.value] || I18N['pt-BR'];
     }
 
-    function showToast(msg, isError = false) {
-      toastEl.textContent = msg;
-      toastEl.style.background = isError ? '#dc2626' : '#10b981';
-      toastEl.classList.add('show');
-      setTimeout(() => toastEl.classList.remove('show'), 3200);
-    }
+    function renderMeters(expressions = null) {
+      const lang = t();
+      metersList.innerHTML = EMOTION_META.map(item => {
+        const val = expressions && typeof expressions[item.key] === 'number'
+          ? Math.round(expressions[item.key] * 100)
+          : 0;
+        const label = lang.emotions[item.key] || item.key;
 
-    function formatNumber(num) {
-      return String(num).padStart(2, '0');
-    }
-
-    function loadGuestSongs() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(GUEST_STORAGE_KEY) || '[]');
-        return Array.isArray(saved) ? saved : [];
-      } catch {
-        return [];
-      }
-    }
-
-    async function persistCurrentCatalog() {
-      catalog.sort((a, b) => a.number - b.number);
-      if (activeUser && window.karaokeVault) {
-        const res = await window.karaokeVault.saveUserSongs(catalog);
-        if (res.syncResult?.synced) {
-          showToast(t().syncedToast);
-        } else {
-          showToast(t().localSavedToast);
-        }
-      } else {
-        localStorage.setItem(GUEST_STORAGE_KEY, JSON.stringify(catalog));
-      }
-    }
-
-    function extractYouTubeId(url) {
-      if (!url) return null;
-      const trimmed = url.trim();
-      if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
-      const patterns = [
-        /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/v\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/,
-        /[?&]v=([a-zA-Z0-9_-]{11})/
-      ];
-      for (const regex of patterns) {
-        const match = trimmed.match(regex);
-        if (match && match[1]) return match[1];
-      }
-      return null;
-    }
-
-    function getNextAvailableNumber() {
-      if (catalog.length === 0) return 1;
-      const used = new Set(catalog.map(s => s.number));
-      let candidate = 1;
-      while (used.has(candidate)) candidate++;
-      return candidate;
-    }
-
-    function playVideoDirect(videoId, title, badgeLabel = 'LIVE') {
-      document.getElementById('current-badge').textContent = badgeLabel;
-      document.getElementById('current-title').textContent = title;
-      document.getElementById('current-artist').textContent = `Karaoke Player`;
-
-      // Usa youtube-nocookie com modestbranding e recorte superior para esconder a barra do YouTube
-      playerWrapper.innerHTML = `
-        <iframe
-          src="https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1&iv_load_policy=3"
-          title="${title}"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowfullscreen>
-        </iframe>
-      `;
-    }
-
-    function playSongByNumber(num) {
-      const targetNum = parseInt(num, 10);
-      const song = catalog.find(s => s.number === targetNum);
-      if (!song) {
-        showToast(t().notFoundCode, true);
-        return;
-      }
-      currentPlayingNumber = song.number;
-      playVideoDirect(song.videoId, song.title, `#${formatNumber(song.number)}`);
-      renderCatalog();
-    }
-
-    async function addSongToCatalog(videoId, title, customNumber = null) {
-      let assignedNum = parseInt(customNumber, 10);
-      if (Number.isNaN(assignedNum) || assignedNum < 1) {
-        assignedNum = getNextAvailableNumber();
-      } else {
-        catalog = catalog.filter(s => s.number !== assignedNum);
-      }
-
-      catalog.push({
-        number: assignedNum,
-        videoId,
-        title: title.trim() || `Karaokê #${formatNumber(assignedNum)}`
-      });
-
-      await persistCurrentCatalog();
-      renderCatalog();
-      showToast(t().addedToast(formatNumber(assignedNum), title));
-    }
-
-    /* ----------------------------------------------------------------------
-       PESQUISA DE KARAOKÊ ("karaoke " + NOME DA MÚSICA)
-       ---------------------------------------------------------------------- */
-
-    async function searchKaraokeTracks(rawQuery) {
-      const cleanQuery = rawQuery.trim();
-      if (!cleanQuery) return;
-
-      // Ecoa sempre a palavra "karaoke" + espaço na frente da pesquisa
-      const finalQuery = /^karaok[eê]\b/i.test(cleanQuery)
-        ? cleanQuery
-        : `karaoke ${cleanQuery}`;
-
-      searchResultsGrid.classList.remove('hidden');
-      searchResultsGrid.innerHTML = `<div style="color:var(--cyan); padding:8px;">${t().searching} ("${finalQuery}")</div>`;
-
-      const pipedInstances = [
-        'https://pipedapi.kavin.rocks',
-        'https://pipedapi.tokhmi.xyz',
-        'https://api.piped.projectsegfau.lt'
-      ];
-
-      for (const base of pipedInstances) {
-        try {
-          const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 5500);
-          const res = await fetch(`${base}/search?q=${encodeURIComponent(finalQuery)}&filter=videos`, {
-            signal: controller.signal
-          });
-          clearTimeout(timer);
-
-          if (!res.ok) continue;
-          const data = await res.json();
-          const items = Array.isArray(data.items) ? data.items.slice(0, 6) : [];
-
-          if (items.length > 0) {
-            renderSearchResults(
-              items.map(item => ({
-                videoId: (item.url || '').split('v=')[1] || '',
-                title: item.title || finalQuery,
-                thumb: item.thumbnail || ''
-              })).filter(v => v.videoId.length === 11)
-            );
-            return;
-          }
-        } catch {
-          // Tenta próxima instância pública
-        }
-      }
-
-      // Fallback direto caso instâncias públicas estejam ocupadas: player integrado de busca
-      searchResultsGrid.innerHTML = `
-        <div class="yt-result-card" style="grid-column: 1 / -1;">
-          <strong>🔎 Pesquisa pronta: "${finalQuery}"</strong>
-          <div class="yt-result-actions">
-            <button type="button" class="btn btn-cyan" id="btn-fallback-embed">▶ Carregar Resultados no Palco</button>
+        return `
+          <div class="meter-item">
+            <div class="meter-top">
+              <span>${label}</span>
+              <span style="color:${item.color}; font-variant-numeric:tabular-nums;">${val}%</span>
+            </div>
+            <div class="meter-track">
+              <div class="meter-fill" style="width:${val}%; background:${item.color};"></div>
+            </div>
           </div>
-        </div>
-      `;
-
-      document.getElementById('btn-fallback-embed')?.addEventListener('click', () => {
-        playerWrapper.innerHTML = `
-          <iframe
-            src="https://www.youtube-nocookie.com/embed?listType=search&list=${encodeURIComponent(finalQuery)}&autoplay=1"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowfullscreen>
-          </iframe>
         `;
-      });
+      }).join('');
     }
 
-    function renderSearchResults(videos) {
+    async function loadModels() {
       const lang = t();
-      searchResultsGrid.innerHTML = videos
-        .map(
-          (v, idx) => `
-          <div class="yt-result-card">
-            <div class="yt-result-top">
-              <img src="${v.thumb || `https://i.ytimg.com/vi/${v.videoId}/mqdefault.jpg`}" alt="">
-              <strong title="${v.title}">${v.title}</strong>
-            </div>
-            <div class="yt-result-actions">
-              <button type="button" class="btn btn-cyan" data-res-play="${idx}">${lang.playNow}</button>
-              <button type="button" class="btn btn-green" data-res-save="${idx}">${lang.saveToAccount}</button>
-            </div>
-          </div>
-        `
-        )
-        .join('');
-
-      searchResultsGrid.querySelectorAll('[data-res-play]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const item = videos[Number(btn.getAttribute('data-res-play'))];
-          if (item) playVideoDirect(item.videoId, item.title, 'LIVE');
-        });
-      });
-
-      searchResultsGrid.querySelectorAll('[data-res-save]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const item = videos[Number(btn.getAttribute('data-res-save'))];
-          if (item) addSongToCatalog(item.videoId, item.title);
-        });
-      });
+      btnCam.disabled = true;
+      statusText.textContent = lang.loadingModels;
+      try {
+        await Promise.all([
+          faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+          faceapi.nets.faceExpressionNet.loadFromUri(MODEL_URL)
+        ]);
+        modelsLoaded = true;
+        btnCam.disabled = false;
+        statusText.textContent = t().modelsReady;
+      } catch (err) {
+        console.error(err);
+        statusText.textContent = '⚠️ Erro ao carregar modelos IA. Recarregue a página.';
+      }
     }
 
-    /* ----------------------------------------------------------------------
-       CATÁLOGO NUMERADO E INTERFACE
-       ---------------------------------------------------------------------- */
-
-    function updateCodePreview() {
-      const val = inputCode.value.trim();
-      if (!val) {
-        codePreview.textContent = '';
-        return;
+    function stopCamera() {
+      if (detectTimer) {
+        clearInterval(detectTimer);
+        detectTimer = null;
       }
-      const num = parseInt(val, 10);
-      const found = catalog.find(s => s.number === num);
-      codePreview.textContent = found
-        ? `🎵 #${formatNumber(found.number)} — ${found.title}`
-        : t().notFoundCode;
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+        stream = null;
+      }
+      videoEl.srcObject = null;
+      const ctx = overlayCanvas.getContext('2d');
+      ctx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+
+      camPlaceholder.style.display = 'block';
+      scanLine.classList.remove('active');
+      dominantPill.style.display = 'none';
+      btnCam.textContent = t().camStart;
+      btnFlip.disabled = true;
+      btnSnap.disabled = true;
+      statusText.textContent = t().modelsReady;
     }
 
-    function renderCatalog() {
-      const lang = t();
-      const filter = inputSearch.value.trim().toLowerCase();
+    async function startCamera() {
+      if (!modelsLoaded) return;
+      stopCamera();
 
-      const filtered = filter
-        ? catalog.filter(
-            s =>
-              formatNumber(s.number).includes(filter) ||
-              String(s.number).includes(filter) ||
-              s.title.toLowerCase().includes(filter)
-          )
-        : catalog;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode, width: { ideal: 640 }, height: { ideal: 480 } },
+          audio: false
+        });
 
-      document.getElementById('lbl-catalog-title').textContent = lang.catalogTitle(catalog.length);
-      document.getElementById('btn-next-queue').innerHTML = lang.nextQueue(queue.length);
+        videoEl.srcObject = stream;
+        const isFront = facingMode === 'user';
+        videoEl.classList.toggle('mirror', isFront);
+        overlayCanvas.classList.toggle('mirror', isFront);
 
-      if (filtered.length === 0) {
-        songsListEl.innerHTML = `<div style="color:var(--text-muted); font-size:0.85rem; text-align:center; padding:18px;">${lang.emptyList}</div>`;
-        return;
+        await videoEl.play();
+
+        camPlaceholder.style.display = 'none';
+        scanLine.classList.add('active');
+        dominantPill.style.display = 'block';
+        btnCam.textContent = t().camStop;
+        btnFlip.disabled = false;
+        btnSnap.disabled = false;
+        statusText.textContent = t().scanning;
+
+        startDetectionLoop();
+      } catch (err) {
+        console.error(err);
+        statusText.textContent = t().camError;
       }
-
-      songsListEl.innerHTML = filtered
-        .map(song => {
-          const isPlaying = song.number === currentPlayingNumber;
-          return `
-            <div class="song-item ${isPlaying ? 'active' : ''}">
-              <div class="song-left" data-play="${song.number}">
-                <span class="song-num">${formatNumber(song.number)}</span>
-                <div class="song-meta">
-                  <strong>${song.title}</strong>
-                  <small>ID: ${song.videoId}</small>
-                </div>
-              </div>
-              <div class="song-actions">
-                <button type="button" class="icon-btn" data-play="${song.number}">▶</button>
-                <button type="button" class="icon-btn" data-queue="${song.number}">➕</button>
-                <button type="button" class="icon-btn del" data-del="${song.number}">🗑️</button>
-              </div>
-            </div>
-          `;
-        })
-        .join('');
-
-      songsListEl.querySelectorAll('[data-play]').forEach(el => {
-        el.addEventListener('click', () => {
-          const num = Number(el.getAttribute('data-play'));
-          inputCode.value = formatNumber(num);
-          updateCodePreview();
-          playSongByNumber(num);
-        });
-      });
-
-      songsListEl.querySelectorAll('[data-queue]').forEach(el => {
-        el.addEventListener('click', () => {
-          const num = Number(el.getAttribute('data-queue'));
-          queue.push(num);
-          renderCatalog();
-          showToast(`➕ #${formatNumber(num)} adicionado à fila!`);
-        });
-      });
-
-      songsListEl.querySelectorAll('[data-del]').forEach(el => {
-        el.addEventListener('click', async () => {
-          const num = Number(el.getAttribute('data-del'));
-          catalog = catalog.filter(s => s.number !== num);
-          await persistCurrentCatalog();
-          renderCatalog();
-        });
-      });
     }
 
-    function updateAuthUI() {
-      const guestControls = document.getElementById('guest-controls');
-      const loggedControls = document.getElementById('logged-controls');
-      if (activeUser) {
-        guestControls.style.display = 'none';
-        loggedControls.style.display = 'flex';
-        document.getElementById('active-username').textContent = activeUser;
-      } else {
-        guestControls.style.display = 'flex';
-        loggedControls.style.display = 'none';
+    function startDetectionLoop() {
+      const options = new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.45 });
+
+      detectTimer = setInterval(async () => {
+        if (!stream || videoEl.paused || videoEl.ended) return;
+
+        const displaySize = { width: videoEl.videoWidth, height: videoEl.videoHeight };
+        if (!displaySize.width) return;
+
+        overlayCanvas.width = displaySize.width;
+        overlayCanvas.height = displaySize.height;
+
+        const detection = await faceapi
+          .detectSingleFace(videoEl, options)
+          .withFaceExpressions();
+
+        const ctx = overlayCanvas.getContext('2d');
+        ctx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+
+        const lang = t();
+
+        if (!detection) {
+          dominantPill.textContent = lang.noFace;
+          return;
+        }
+
+        const resized = faceapi.resizeResults(detection, displaySize);
+        const box = resized.detection.box;
+
+        // Desenha moldura futurista do rosto
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(box.x, box.y, box.width, box.height);
+
+        lastExpressions = detection.expressions;
+        renderMeters(lastExpressions);
+
+        // Descobre emoção predominante
+        let bestKey = 'neutral';
+        let bestScore = 0;
+        for (const [key, score] of Object.entries(lastExpressions)) {
+          if (score > bestScore) {
+            bestScore = score;
+            bestKey = key;
+          }
+        }
+
+        const pct = Math.round(bestScore * 100);
+        dominantPill.textContent = `${lang.emotions[bestKey] || bestKey} • ${pct}%`;
+      }, 220);
+    }
+
+    function takeSnapshot() {
+      if (!stream || !videoEl.videoWidth) return;
+
+      const snapCanvas = document.createElement('canvas');
+      snapCanvas.width = videoEl.videoWidth;
+      snapCanvas.height = videoEl.videoHeight;
+      const ctx = snapCanvas.getContext('2d');
+
+      if (facingMode === 'user') {
+        ctx.translate(snapCanvas.width, 0);
+        ctx.scale(-1, 1);
       }
+      ctx.drawImage(videoEl, 0, 0, snapCanvas.width, snapCanvas.height);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+      // Faixa inferior com resultado da emoção
+      ctx.fillStyle = 'rgba(6, 9, 17, 0.82)';
+      ctx.fillRect(0, snapCanvas.height - 54, snapCanvas.width, 54);
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'bold 22px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${dominantPill.textContent}  |  lfdev`, snapCanvas.width / 2, snapCanvas.height - 20);
+
+      const link = document.createElement('a');
+      link.href = snapCanvas.toDataURL('image/png');
+      link.download = `emotionscan-lfdev-${Date.now()}.png`;
+      link.click();
     }
 
     function applyTranslations() {
       const lang = t();
       document.documentElement.lang = langSelect.value;
       document.title = lang.pageTitle;
-      document.getElementById('btn-open-auth').textContent = lang.loginBtn;
-      document.getElementById('input-karaoke-query').placeholder = lang.searchPlaceholder;
-      document.getElementById('btn-search-karaoke').textContent = lang.searchBtn;
-
-      const stageTitle = document.getElementById('lbl-stage-title');
-      const stageSub = document.getElementById('lbl-stage-sub');
-      if (stageTitle) stageTitle.textContent = lang.stageTitle;
-      if (stageSub) stageSub.textContent = lang.stageSub;
-
-      document.getElementById('lbl-enter-num').textContent = lang.enterNum;
-      document.getElementById('btn-play-code').textContent = lang.playBtn;
-      document.getElementById('lbl-add-title').textContent = lang.addTitle;
-      document.getElementById('input-yt-url').placeholder = lang.urlPlaceholder;
-      document.getElementById('input-custom-num').placeholder = lang.numPlaceholder;
-      document.getElementById('input-song-title').placeholder = lang.titlePlaceholder;
-      document.getElementById('btn-add-song').textContent = lang.saveBtn;
-      inputSearch.placeholder = lang.filterPlaceholder;
-      renderCatalog();
+      document.getElementById('lbl-cam-ready').textContent = lang.camReady;
+      document.getElementById('lbl-cam-sub').textContent = lang.camSub;
+      btnCam.textContent = stream ? lang.camStop : lang.camStart;
+      btnFlip.textContent = lang.flipBtn;
+      btnSnap.textContent = lang.snapBtn;
+      document.getElementById('lbl-analysis-title').textContent = lang.analysisTitle;
+      renderMeters(lastExpressions);
     }
 
-    /* ----------------------------------------------------------------------
-       EVENTOS DE PESQUISA, TECLADO E MODAL DE CONTA
-       ---------------------------------------------------------------------- */
-
-    document.getElementById('form-search-karaoke').addEventListener('submit', (e) => {
-      e.preventDefault();
-      searchKaraokeTracks(document.getElementById('input-karaoke-query').value);
-    });
-
-    document.getElementById('form-add-song').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const urlInput = document.getElementById('input-yt-url');
-      const titleInput = document.getElementById('input-song-title');
-      const numInput = document.getElementById('input-custom-num');
-
-      const videoId = extractYouTubeId(urlInput.value);
-      if (!videoId) {
-        showToast(t().invalidUrl, true);
-        return;
-      }
-
-      let songTitle = titleInput.value.trim();
-      if (!songTitle) {
-        try {
-          const res = await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}&format=json`);
-          if (res.ok) {
-            const data = await res.json();
-            songTitle = data.title || '';
-          }
-        } catch {}
-      }
-
-      await addSongToCatalog(videoId, songTitle || `Karaokê (${videoId})`, numInput.value);
-      urlInput.value = '';
-      titleInput.value = '';
-      numInput.value = '';
-    });
-
-    document.getElementById('btn-play-code').addEventListener('click', () => {
-      if (inputCode.value.trim()) playSongByNumber(inputCode.value);
-    });
-
-    inputCode.addEventListener('input', () => {
-      inputCode.value = inputCode.value.replace(/\D/g, '');
-      updateCodePreview();
-    });
-
-    inputCode.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && inputCode.value.trim()) playSongByNumber(inputCode.value);
-    });
-
-    document.getElementById('keypad').addEventListener('click', (e) => {
-      const btn = e.target.closest('.key-btn');
-      if (!btn) return;
-      const key = btn.getAttribute('data-key');
-      if (key === 'C') {
-        inputCode.value = '';
-        updateCodePreview();
-      } else if (key === 'OK') {
-        if (inputCode.value.trim()) playSongByNumber(inputCode.value);
-      } else if (inputCode.value.length < 5) {
-        inputCode.value += key;
-        updateCodePreview();
+    btnCam.addEventListener('click', () => {
+      if (stream) {
+        stopCamera();
+      } else {
+        startCamera();
       }
     });
 
-    document.getElementById('btn-next-queue').addEventListener('click', () => {
-      if (queue.length === 0) return;
-      const nextNum = queue.shift();
-      inputCode.value = formatNumber(nextNum);
-      updateCodePreview();
-      playSongByNumber(nextNum);
+    btnFlip.addEventListener('click', () => {
+      facingMode = facingMode === 'user' ? 'environment' : 'user';
+      if (stream) startCamera();
     });
 
-    inputSearch.addEventListener('input', renderCatalog);
+    btnSnap.addEventListener('click', takeSnapshot);
     langSelect.addEventListener('change', applyTranslations);
 
-    // Modal de Autenticação
-    const authModal = document.getElementById('auth-modal');
-    const tabLogin = document.getElementById('tab-login');
-    const tabRegister = document.getElementById('tab-register');
-    const btnSubmitAuth = document.getElementById('btn-submit-auth');
-
-    document.getElementById('btn-open-auth').addEventListener('click', () => {
-      const savedGh = window.karaokeVault?.getGitHubConfig();
-      if (savedGh) {
-        document.getElementById('gh-owner').value = savedGh.owner;
-        document.getElementById('gh-repo').value = savedGh.repo;
-        document.getElementById('gh-token').value = savedGh.token;
-      }
-      authModal.classList.remove('hidden');
-    });
-
-    document.getElementById('btn-close-auth').addEventListener('click', () => {
-      authModal.classList.add('hidden');
-    });
-
-    tabLogin.addEventListener('click', () => {
-      authMode = 'login';
-      tabLogin.classList.add('active');
-      tabRegister.classList.remove('active');
-      btnSubmitAuth.textContent = 'Entrar na Conta';
-    });
-
-    tabRegister.addEventListener('click', () => {
-      authMode = 'register';
-      tabRegister.classList.add('active');
-      tabLogin.classList.remove('active');
-      btnSubmitAuth.textContent = 'Criar Conta Criptografada';
-    });
-
-    document.getElementById('form-auth').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const username = document.getElementById('auth-username').value;
-      const password = document.getElementById('auth-password').value;
-      const ghOwner = document.getElementById('gh-owner').value;
-      const ghRepo = document.getElementById('gh-repo').value;
-      const ghToken = document.getElementById('gh-token').value;
-
-      if (ghToken.trim()) {
-        window.karaokeVault.saveGitHubConfig({
-          owner: ghOwner,
-          repo: ghRepo,
-          path: 'usuarios_karaoke.json',
-          token: ghToken
-        });
-      }
-
-      try {
-        btnSubmitAuth.disabled = true;
-        const result =
-          authMode === 'register'
-            ? await window.karaokeVault.registerAccount(username, password)
-            : await window.karaokeVault.loginAccount(username, password);
-
-        activeUser = result.username;
-        catalog = result.songs;
-        updateAuthUI();
-        renderCatalog();
-        authModal.classList.add('hidden');
-        document.getElementById('auth-password').value = '';
-
-        if (result.syncResult?.synced) {
-          showToast(`✅ Conta "${activeUser}" conectada e sincronizada com o GitHub!`);
-        } else {
-          showToast(`✅ Bem-vindo, ${activeUser}! Cofre criptografado ativo.`);
-        }
-      } catch (err) {
-        showToast(`⚠️ ${err.message}`, true);
-      } finally {
-        btnSubmitAuth.disabled = false;
-      }
-    });
-
-    document.getElementById('btn-logout').addEventListener('click', () => {
-      window.karaokeVault.logout();
-      activeUser = null;
-      catalog = loadGuestSongs();
-      updateAuthUI();
-      renderCatalog();
-      showToast('Sessão encerrada.');
-    });
-
-    document.getElementById('btn-download-vault').addEventListener('click', () => {
-      window.karaokeVault.downloadEncryptedVaultFile();
-    });
-
-    // Inicialização e restauração de sessão
-    (async () => {
-      applyTranslations();
-      if (window.karaokeVault) {
-        const session = await window.karaokeVault.restoreSession();
-        if (session) {
-          activeUser = session.username;
-          catalog = session.songs;
-          updateAuthUI();
-          renderCatalog();
-        }
-      }
-    })();
+    renderMeters();
+    applyTranslations();
+    loadModels();
   </script>
 </body>
 </html>
